@@ -67,6 +67,7 @@ async function order(a){
 }
 const files={'/':'index.html','/app.js':'app.js','/style.css':'style.css','/engine.mjs':'engine.mjs','/lang.js':'lang.js','/icon.svg':'icon.svg'}
 files['/radar.css']='radar.css'
+files['/liquidity.mjs']='liquidity.mjs'
 files['/report.json']='.local/report.json'
 const server=http.createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store')

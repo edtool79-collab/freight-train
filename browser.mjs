@@ -1,10 +1,16 @@
 import {market,updateSpot,chart,event,get} from './market.mjs'
 import {cfg,slot,authorize,settle,result,portfolio} from './engine.mjs'
-import {feeStatus} from './builder.mjs'
+import {feeStatus,checkRegion} from './builder.mjs'
 import {builderCode} from './routing.mjs'
 const memory='freight-train.paper.1'
-let rows=JSON.parse(sessionStorage.getItem(memory)||'[]'),paused=sessionStorage.getItem(memory+'.paused')==='yes',busy=false,revision=0,books=[]
-function persist(next){sessionStorage.setItem(memory,JSON.stringify(next));rows=next}
+let rows=[],paused=false,busy=false,revision=0,books=[]
+function volatile(){document.documentElement.dataset.volatile='true'}
+try{
+ const saved=JSON.parse(sessionStorage.getItem(memory)||'[]')
+ if(Array.isArray(saved))rows=saved.filter(r=>r?.expected?.fills&&r?.actual?.fills&&Number.isFinite(r.total)&&Number.isFinite(r.at))
+ paused=sessionStorage.getItem(memory+'.paused')==='yes'
+}catch{volatile()}
+function persist(next){try{sessionStorage.setItem(memory,JSON.stringify(next))}catch{volatile()}rows=next}
 function receive(s){
  if(s.start!==slot()||books[0]?.books.Up.time>s.books.Up.time)return
  books.unshift(s);books.length=Math.min(books.length,22)
@@ -25,7 +31,7 @@ cycle(async()=>{
 export function state(){return {now:Date.now(),snapshot:books[0]?.start===slot()?books[0]:null,...chart(),paused,rows,busy}}
 export async function action(path,a){
  if(path==='stop'){
- revision++;paused=a.paused;sessionStorage.setItem(memory+'.paused',paused?'yes':'no')
+ revision++;paused=a.paused;try{sessionStorage.setItem(memory+'.paused',paused?'yes':'no')}catch{volatile()}
  return {paused}
  }
  if(path==='wallet'){
@@ -58,7 +64,7 @@ export async function action(path,a){
 }
 export async function readiness(){
  const geo=await get('https://polymarket.com/api/geoblock')
- if(geo.blocked!==false||!/^[A-Z]{2}$/.test(geo.country??'')||geo.country==='XX')throw Error('blocked')
+ checkRegion(geo)
  const fees=await feeStatus(builderCode)
  return {wallet:typeof window.ethereum?.request==='function',taker:fees.taker,maker:fees.maker}
 }

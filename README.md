@@ -3,9 +3,9 @@
 
 [Open the mobile terminal](https://edtool79-collab.github.io/freight-train/terminal/) · [Download](https://github.com/edtool79-collab/freight-train/releases/latest)
 
-Select **Check location & Builder fees** to compare the current Taker rate with the 0.1% simulation for one minute. This check contacts Polymarket and detects a browser wallet without asking for an address. Share quotes includes the public asks, timestamp and link. Export the browser journal before closing the tab.
+Select **Check location & Builder fees** to compare the current Taker rate with the 0.1% simulation for one minute. Rotate the 3D depth chart to inspect visible shares at each ask. Heights use a square-root scale. This check contacts Polymarket and detects a browser wallet without asking for an address. Share quotes includes the public asks, timestamp and link. Export the browser journal before closing the tab.
 
-The execution rehearsal uses simulated signatures and responses. Live submission is disabled. Its duplicate guard is in memory and cannot reconcile across restarts. The hosted terminal has no order transport.
+The execution rehearsal uses simulated signatures and responses. Live submission is disabled. The rehearsal can retain pending IDs with an injected store. It has not been verified against real settlements. The optional browser wallet button reads the connected account and Polygon network only. The hosted terminal has no order transport.
 
 Local 5-minute market analysis bot and paper terminal for Polymarket Bitcoin Up or Down. Check both order books, compare fee-adjusted break-even prices and replay simulated fills. No wallet signing, automated orders or real Builder revenue.
 

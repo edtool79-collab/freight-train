@@ -13,9 +13,40 @@ export async function officialTransport(client){
   lookup:orderId=>api.fetchOrder(client,{orderId})
  }
 }
+export async function walletTransport(provider,wallet,read=fetch){
+ if(!liveEnabled)throw Error('live trading disabled')
+ const {checkRegion}=await import('./builder.mjs')
+ const {createWalletClient,custom}=await import('viem')
+ const {polygon}=await import('viem/chains')
+ const {signerFrom}=await import('@polymarket/client/viem')
+ const {createSecureClient}=await import('@polymarket/client')
+ const {fetchClosedOnlyMode}=await import('@polymarket/client/actions')
+ const [account]=await provider.request({method:'eth_accounts'})
+ if(!/^0x[0-9a-f]{40}$/i.test(account)||!/^0x[0-9a-f]{40}$/i.test(wallet))throw Error('wallet')
+ async function verify(){
+ const g=await read('https://polymarket.com/api/geoblock',{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(4500)})
+ if(!g.ok)throw Error('location')
+ checkRegion(await g.json())
+ if(Number(await provider.request({method:'eth_chainId'}))!==137||(await provider.request({method:'eth_accounts'}))[0]!==account)throw Error('wallet changed')
+ }
+ await verify()
+ const signer=signerFrom(createWalletClient({account,chain:polygon,transport:custom(provider,{retryCount:0})}))
+ const client=await createSecureClient({signer,wallet})
+ const transport=await officialTransport(client)
+ async function allowed(){
+ await verify()
+ if(await fetchClosedOnlyMode(client)!==false)throw Error('close only')
+ }
+ return {lookup:transport.lookup,sign:async r=>{await allowed();return transport.sign(r)},send:async o=>{await allowed();return transport.send(o)}}
+}
 
-export function createRehearsal({read,book,now=Date.now,paused,ledger,confirm,transport}){
- const attempts=new Map()
+export function createRehearsal({read,book,now=Date.now,paused,ledger,confirm,transport,storage}){
+ const storageSlot='freight-train.pending.v1'
+ const attempts=new Map(storage?JSON.parse(storage.getItem(storageSlot)||'[]'):[])
+ function record(key,value){
+ attempts.set(key,value)
+ if(storage)storage.setItem(storageSlot,JSON.stringify([...attempts]))
+ }
  let busy=false
  async function reconcile(key,orderId){
  const entry=attempts.get(key)
@@ -24,7 +55,7 @@ export function createRehearsal({read,book,now=Date.now,paused,ledger,confirm,tr
  const info=await transport.lookup(orderId)
  if(info?.id===orderId&&info.status){
  const observation={status:'observed',exchangeStatus:info.status,orderId}
- if(['CANCELED','CANCELLED','EXPIRED'].includes(String(info.status).toUpperCase())&&Number(info.sizeMatched)===0)attempts.set(key,observation)
+ if(['CANCELED','CANCELLED','EXPIRED'].includes(String(info.status).toUpperCase())&&['0',0].includes(info.sizeMatched))record(key,observation)
  return observation
  }
  }catch{}
@@ -54,19 +85,19 @@ export function createRehearsal({read,book,now=Date.now,paused,ledger,confirm,tr
  const signed=await transport.sign(request)
  check()
  if(signed.builder!==builderCode||signed.tokenId!==positionID||signed.orderType!=='FOK'||signed.side!=='BUY')throw Error('mismatch')
- attempts.set(key,{status:'unknown'})
+ record(key,{status:'unknown'})
  try{
  const receipt=await transport.send(signed)
  if(receipt?.ok===false){
  const rejected={status:'rejected',code:receipt.code}
- attempts.set(key,rejected);return rejected
+ record(key,rejected);return rejected
  }
  if(receipt?.ok!==true||!receipt.orderId)return {status:'unknown'}
  const entry={status:'submitted',orderId:receipt.orderId}
- attempts.set(key,entry);return entry
+ record(key,entry);return entry
  }catch(err){
  const orderId=err?.orderId
- attempts.set(key,{status:'unknown',orderId})
+ record(key,{status:'unknown',orderId})
  return reconcile(key,orderId)
  }
  }finally{busy=false}

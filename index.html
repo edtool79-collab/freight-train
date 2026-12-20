@@ -10,11 +10,15 @@
 <select id="slice"><option value="full" data-t="full"></option><option value="early" data-t="early"></option><option value="late" data-t="holdout"></option><option value="limited" data-t="limited"></option></select>
 <div id="report"></div><p data-t="caveat"></p></section>
 <div id="desk">
+<div id="memoryWarning" class="info" data-t="memoryOnly" hidden></div>
+<div id="feedWarning" class="info"><span data-t="pendingFeed"></span> <button id="retry" data-t="reload"></button></div>
 <section id="studio" class="panel">
-<div class="curve"><div class="ctop"><b data-t="depthTitle"></b><span id="depthTime" dir="ltr"></span></div>
+<div class="curve"><div class="ctop"><div class="seg"><button id="mode3" class="on" data-t="mapTitle"></button><button id="mode2" data-t="depthTitle"></button></div><span id="depthTime" dir="ltr"></span></div>
+<div id="scene"><canvas id="liquidity" dir="ltr" tabindex="0" aria-label="Liquidity, left and right arrow keys to rotate"></canvas><div id="probe"></div><small data-t="mapHint"></small></div>
+<div id="flat" hidden>
 <div class="prices"><span class="green" id="pUp"></span><span class="red" id="pDown"></span></div>
 <canvas id="depthPlot" dir="ltr"></canvas>
-<small data-t="curveHelp"></small></div>
+<small data-t="curveHelp"></small></div></div>
 <div class="planner"><div class="ctop"><label for="budget" data-t="budget"></label><strong id="budgetOut" dir="ltr"></strong></div>
 <input id="budget" type="range" min="1" max="100" step="1" value="10" dir="ltr">
 <div class="options"><button id="pickUp"></button><button id="pickDown"></button></div>

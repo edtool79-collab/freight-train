@@ -30,6 +30,12 @@
 .options .ctop{margin-bottom:8px;flex-wrap:wrap;font-size:13px}.options .line{font-size:12px;margin:4px 0;gap:5px;flex-wrap:wrap}.options .line b{direction:ltr}
 #planReview{width:100%;margin-top:12px}.planner>small{text-align:center}
 @media(max-width:1000px){#studio{grid-template-columns:1fr}.planner{border:0;border-top:1px solid var(--line)}.curve,.planner{padding:14px}#depthPlot{height:120px}.options button{padding:8px}.prices{font-size:15px}.options .ctop{gap:4px}.options .line{font-size:11px}}
+.info{padding:9px 14px;background:#2e251b;color:#ffc679;margin:8px 0;border-radius:7px}.info button{text-decoration:underline}
+#liquidity{position:relative;display:block;width:100%;height:228px;cursor:grab;touch-action:pan-y;outline-offset:-3px}#liquidity:active{cursor:grabbing}
+#scene{background:radial-gradient(ellipse at 40% 58%,#16353680,transparent 55%),radial-gradient(ellipse at 85% 40%,#4b223650,transparent 52%)}
+#probe{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;font:600 13px var(--num)}#studio .seg button{font-size:12px;padding:6px 9px}
+@media(max-width:650px){#liquidity{height:172px}#studio .curve .ctop{flex-wrap:wrap;gap:5px}#probe{font-size:11px}#studio .seg button{font-size:11px}}
+#connect{border:1px solid #655230;color:#ffce85;border-radius:7px;padding:6px 10px}.advisor{flex-wrap:wrap}
 #depthPlot{position:relative;inset:auto}
 @media(prefers-reduced-motion:reduce){.pulse{animation:none}}
 #share{padding:7px 12px;border-radius:6px;background:#234338;color:#8df6cf}#activeRate{padding:12px;background:#152a2a;border:1px solid #27534e;border-radius:8px;margin:10px 0}#activeRate .line{gap:10px;font-size:12px}#activeRate small{display:block;margin-top:6px}

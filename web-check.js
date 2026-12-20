@@ -1,4 +1,29 @@
 let checked=null
+let connectedProvider=null,connectionRevision=0
+function detach(){
+ connectionRevision++
+ for(const event of ['accountsChanged','chainChanged','disconnect'])connectedProvider?.removeListener?.(event,detach)
+ connectedProvider=null
+ text('connect',t('connect'));text('status',t('session'))
+}
+$('connect').onclick=async()=>{
+ if(connectedProvider)return detach()
+ const provider=window.ethereum
+ if(typeof provider?.request!=='function')return text('status',t('noProvider'))
+ const rev=++connectionRevision
+ $('connect').disabled=true
+ try{
+ const accounts=await provider.request({method:'eth_requestAccounts'})
+ if(!/^0x[a-f0-9]{40}$/i.test(accounts?.[0]))throw Error()
+ if(Number(await provider.request({method:'eth_chainId'}))!==137)return text('status',t('polygon'))
+ if(rev!==connectionRevision)return
+ connectedProvider=provider
+ for(const event of ['accountsChanged','chainChanged','disconnect'])provider.on?.(event,detach)
+ text('connect',t('disconnect'));text('status',t('connected')+' · '+accounts[0].slice(0,6)+'…'+accounts[0].slice(-4))
+ }catch{detach();text('status',t('walletError'))}
+ finally{$('connect').disabled=false}
+}
+$('language').addEventListener('click',()=>text('connect',t(connectedProvider?'disconnect':'connect')))
 function paintRate(){
  const panel=$('activeRate')
  if(!checked){panel.hidden=true;return}

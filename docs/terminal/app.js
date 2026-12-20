@@ -1,8 +1,10 @@
 import {state,action,readiness} from './browser.mjs'
 import {words} from './lang.js'
+import {liquidityMap} from './liquidity.mjs'
+const prefs={getItem(k){try{return window.localStorage.getItem(k)}catch{return null}},setItem(k,v){try{window.localStorage.setItem(k,v)}catch{}}}
 import {cfg,quote,slot,funds,compare,byBudget} from './engine.mjs'
 const $=s=>document.getElementById(s),all=s=>[...document.querySelectorAll(s)]
-let lang=localStorage.getItem('lang')==='he'?1:0,side='Up',period=30,tab='desk',data={rows:[]},sync=0,stamp=0,draft=null,inflight=false,mouse=null,lookup=null,lastRows='',message='',lastWindow=null
+let lang=prefs.getItem('lang')==='he'?1:0,side='Up',period=30,tab='desk',data={rows:[]},sync=0,stamp=0,draft=null,inflight=false,mouse=null,lookup=null,lastRows='',message='',lastWindow=null
 const t=k=>words[k]?.[lang]||words.invalid[lang],now=()=>sync+performance.now()-stamp
 const fmt=(v,d=2)=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—'
 const money=v=>Number.isFinite(v)?(v<0?'−':'')+'$'+fmt(Math.abs(v),Math.abs(v)<1&&v!==0?4:2):'—'
@@ -17,7 +19,7 @@ function stats(q){
 }
 function setLanguage(){
  document.documentElement.lang=lang?'he':'en';document.documentElement.dir=lang?'rtl':'ltr'
- localStorage.setItem('lang',lang?'he':'en')
+ prefs.setItem('lang',lang?'he':'en')
  text('language',lang?'English':'עברית')
  for(const e of all('[data-t]'))e.textContent=t(e.dataset.t)
  $('address').ariaLabel=t('input')
@@ -89,10 +91,17 @@ function radar(){
 }
 for(const k of ['Up','Down'])$('rank'+k).onclick=()=>$(k).click()
 $('manual').onchange=$('prob').oninput=radar
-$('ai').onclick=()=>{ai=!ai;localStorage.setItem('agentOff',ai?'0':'1');radar()}
+$('ai').onclick=()=>{ai=!ai;prefs.setItem('agentOff',ai?'0':'1');radar()}
 function plans(){
  const n=now(),s={...snapshot(),paused:data.paused},m=funds(data.rows,n)
  return ['Up','Down'].map(k=>byBudget(s,k,$('budget').valueAsNumber,m,n))
+}
+const scene=liquidityMap($('liquidity'),$('probe'),t)
+$('retry').onclick=()=>location.reload()
+for(const mode of [2,3])$('mode'+mode).onclick=()=>{
+ show('scene',mode===3);show('flat',mode===2)
+ for(const i of [2,3])$('mode'+i).classList.toggle('on',mode===i)
+ studio()
 }
 function studio(){
  const list=plans(),s=snapshot(),keys=['Up','Down'],n=now()
@@ -109,6 +118,7 @@ function studio(){
  const chosen=list[keys.indexOf(side)]
  $('planReview').disabled=!!chosen.errs.length||inflight||!!data.busy
  text('planReview',t('plan')+' · '+t(side)+' · ≤ $'+$('budget').value)
+ if(!$('scene').hidden){scene(s,n);return}
  const c=$('depthPlot'),w=c.clientWidth,h=c.clientHeight
  if(!w||!h)return
  const scale=Math.min(devicePixelRatio,2)
@@ -166,6 +176,8 @@ $('planReview').onclick=()=>{
  if(ticket().total<=Number($('budget').value))$('place').click()
 }
 function render(){
+ show('memoryWarning',document.documentElement.dataset.volatile==='true')
+ show('feedWarning',!snapshot()||now()-snapshot().books.Up.time>cfg.maxAge||now()-snapshot().books.Down.time>cfg.maxAge)
  studio()
  radar()
  const s=snapshot(),b=s?.books[side],n=now(),m=funds(data.rows,n)
@@ -181,7 +193,7 @@ function render(){
  $('market').href='https://polymarket.com/event/btc-updown-5m-'+start
  const tick=data.spot,spotFresh=tick&&n-tick.time<10000&&tick.time<=n+1500
  text('spot',money(spotFresh?tick.value:null));text('feed',spotFresh?time(tick.time,true)+' UTC':t('unavailable'))
- text('target',money(s?.target));text('source',s?.source?t(s.source):t('waiting'))
+ text('target',money(s?.target));text('source',s?.source?t(s.source):t('officialPending'))
  for(const k of ['Up','Down']){
  const book=s?.books[k],good=book&&n-book.time<cfg.maxAge,ask=good?book.asks[0]:null
  const id=k.toLowerCase()
@@ -339,6 +351,31 @@ function clock(){
 }
 setLanguage();clock();refresh();setInterval(clock,250);setInterval(radar,1000)
 let checked=null
+let connectedProvider=null,connectionRevision=0
+function detach(){
+ connectionRevision++
+ for(const event of ['accountsChanged','chainChanged','disconnect'])connectedProvider?.removeListener?.(event,detach)
+ connectedProvider=null
+ text('connect',t('connect'));text('status',t('session'))
+}
+$('connect').onclick=async()=>{
+ if(connectedProvider)return detach()
+ const provider=window.ethereum
+ if(typeof provider?.request!=='function')return text('status',t('noProvider'))
+ const rev=++connectionRevision
+ $('connect').disabled=true
+ try{
+ const accounts=await provider.request({method:'eth_requestAccounts'})
+ if(!/^0x[a-f0-9]{40}$/i.test(accounts?.[0]))throw Error()
+ if(Number(await provider.request({method:'eth_chainId'}))!==137)return text('status',t('polygon'))
+ if(rev!==connectionRevision)return
+ connectedProvider=provider
+ for(const event of ['accountsChanged','chainChanged','disconnect'])provider.on?.(event,detach)
+ text('connect',t('disconnect'));text('status',t('connected')+' · '+accounts[0].slice(0,6)+'…'+accounts[0].slice(-4))
+ }catch{detach();text('status',t('walletError'))}
+ finally{$('connect').disabled=false}
+}
+$('language').addEventListener('click',()=>text('connect',t(connectedProvider?'disconnect':'connect')))
 function paintRate(){
  const panel=$('activeRate')
  if(!checked){panel.hidden=true;return}

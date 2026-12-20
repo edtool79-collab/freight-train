@@ -45,7 +45,8 @@
     "tests",
     "execution.mjs",
     "routing.mjs",
-    "skills"
+    "skills",
+    "liquidity.mjs"
   ],
   "scripts": {
     "start": "node server.mjs",

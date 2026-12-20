@@ -3,12 +3,12 @@ import assert from 'node:assert/strict'
 import {createRehearsal,officialTransport} from '../execution.mjs'
 const start=1800000000,at=start*1000+9000
 const order={key:'a',start,side:'Up',qty:10,approvedBps:10}
-function setup({consent=true,timeout=false,move=false,reject=false}={}){
+function setup({consent=true,timeout=false,move=false,reject=false,storage}={}){
  let n=at,sends=0,lookups=0,signs=0
- const api=createRehearsal({
+ const api=createRehearsal({storage,
  now:()=>n,paused:()=>false,ledger:()=>[],
  book:async()=>({ids:{Up:'123'},start,active:true,rate:.05,books:{Up:{time:at,asks:[[.5,20]],bids:[[.49,20]],min:5}}}),
- read:async url=>({ok:true,json:async()=>url.endsWith('geoblock')?{country:'DE',blocked:false}:{builder_taker_fee_rate_bps:10,builder_maker_fee_rate_bps:0}}),
+ read:async url=>({ok:true,json:async()=>url.endsWith('geoblock')?{country:'ES',blocked:false}:{builder_taker_fee_rate_bps:10,builder_maker_fee_rate_bps:0}}),
  confirm:async x=>{assert.equal(x.request.maxSpend,5.13);assert.equal(x.fee,.005);return consent},
  transport:{
  sign:async r=>{signs++;if(move)n+=300000;return {builder:r.builderCode,tokenId:r.assetId,side:r.side,orderType:r.orderType}},
@@ -28,6 +28,13 @@ test('explicit exchange rejection is distinct from ambiguous delivery',async()=>
  const {api,count}=setup({reject:true})
  assert.equal((await api.once(order)).status,'rejected')
  assert.deepEqual(count(),[1,1,0])
+})
+test('persistent unknown prevents re-submission after restart',async()=>{
+ const storage={getItem(){return this.saved},setItem(_,s){this.saved=s}}
+ await setup({timeout:true,storage}).api.once(order)
+ const next=setup({storage})
+ await assert.rejects(next.api.once({...order,key:'new'}),/unresolved/)
+ assert.deepEqual(next.count(),[0,0,0])
 })
 test('ambiguity locks subsequent tickets, reconciliation never retries',async()=>{
  const {api,count}=setup({timeout:true})
