@@ -1,0 +1,14 @@
+node_modules/
+.local/
+*.log
+.env*
+*.zip
+*.bak
+*.pem
+*.key
+*.csv
+*.db
+*.sqlite*
+playwright-report/
+test-results/
+.freight-train/

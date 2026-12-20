@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Freight Train · BTC 5m</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"></head>
+<body><header><div class="brand"><img src="/icon.svg" alt="">Freight Train</div><nav><button data-tab="desk" class="on" data-t="desk"></button><button data-tab="lab" data-t="lab"></button><button data-tab="journal" data-t="journal"></button><button data-tab="wallet" data-t="wallet"></button></nav><div class="end"><button id="language"></button><span class="badge" data-t="paper"></span><button id="halt"></button></div></header>
+<main><div class="heading"><div class="intro"><div class="btc">₿</div><div><h1 data-t="title"></h1><div class="sub"><span id="range" dir="ltr"></span> · <a id="market" rel="noreferrer" target="_blank">Polymarket ↗</a></div></div></div>
+<div class="bank"><div><small data-t="cashlabel"></small><b id="balance"></b></div><div><small data-t="committed"></small><b id="reserved"></b></div><div><small data-t="settled"></small><b id="pnl"></b></div></div></div>
+<section id="lab" class="panel pad" hidden>
+<h2 data-t="lab"></h2><p data-t="method"></p>
+<select id="rule"><option value="cost" data-t="costSide"></option><option value="favorite" data-t="favorite"></option></select>
+<select id="mode"><option value="historical" data-t="historical"></option><option value="stress" data-t="stress"></option><option value="slow" data-t="slow"></option></select>
+<select id="slice"><option value="full" data-t="full"></option><option value="early" data-t="early"></option><option value="late" data-t="holdout"></option><option value="limited" data-t="limited"></option></select>
+<div id="report"></div><p data-t="caveat"></p></section>
+<div id="desk">
+<small data-t="bot"></small>
+<link rel="stylesheet" href="/radar.css">
+<div class="radar panel">
+<div class="radarHead"><div><div class="radarTitle"><span class="pulse"></span><b data-t="radar"></b> <small id="updated"></small></div>
+<h2 id="signal"></h2><small id="why"></small></div>
+<div class="scenario"><label><input type="checkbox" id="manual"><span data-t="scenario"></span> <b id="probability"></b></label>
+<input type="range" id="prob" min="0" max="100" value="50" disabled dir="ltr" aria-label="Up %"></div></div>
+<div id="compare"><button id="rankUp"></button><button id="rankDown"></button></div>
+<div class="advisor"><button id="ai" aria-pressed="true"></button><div><span id="comment"></span> <small id="since"></small></div></div></div>
+<div class="strip panel">
+<div><small data-t="spot"></small><strong id="spot" dir="ltr"></strong><span id="feed"></span></div>
+<div><small data-t="target"></small><strong id="target" dir="ltr"></strong><span id="source"></span></div>
+<div><small data-t="upask"></small><strong class="green" id="up"></strong><span id="upDepth"></span></div>
+<div><small data-t="downask"></small><strong class="red" id="down"></strong><span id="downDepth"></span></div>
+<div class="timer"><div><small data-t="left"></small><strong id="clock" dir="ltr"></strong></div><div id="ring"></div></div></div>
+<div class="grid"><div class="panel graph"><div class="bar"><h2>BTC / USD</h2><span id="ohlc"></span><div class="seg" id="period"><button data-period="15">15m</button><button data-period="30" class="on">30m</button><button data-period="45">45m</button></div></div><div id="plot"><canvas id="canvas"></canvas><div id="tip" hidden></div></div><div class="note"><i></i><span data-t="refnote"></span></div></div>
+<div class="panel book"><div class="bar"><h2 data-t="book"></h2><b id="bookSide"></b><span id="age"></span></div><div class="bookRow labels"><span data-t="price"></span><span data-t="shares"></span><span data-t="cum"></span></div><div id="asks"></div><div class="spread"><span data-t="spread"></span><b id="spread"></b></div><div id="bids"></div></div>
+<div class="panel ticket"><div class="bar"><h2 data-t="ticket"></h2><span class="tag" data-t="only"></span></div>
+<div class="pad"><div class="seg sides"><button id="Up"></button><button id="Down"></button></div>
+<label for="qty" data-t="quantity"></label><div class="amount"><input id="qty" type="number" inputmode="numeric" value="10" min="1" max="200" step="1"><button data-n="5">5</button><button data-n="25">25</button><button data-n="50">50</button><button data-n="100">100</button></div>
+<div id="quote"></div><div id="warning" role="status"></div><button id="place" class="primary" disabled></button><div class="fine" data-t="delay"></div>
+<details><summary data-t="limits"></summary><p id="limits"></p></details></div></div>
+<div class="panel tape"><div class="bar"><h2 data-t="recent"></h2><button id="all" data-t="all"></button></div><div id="mini"></div></div></div></div>
+<section id="journal" hidden><div class="panel"><div class="bar"><h2 data-t="journal"></h2><button id="export" data-t="export"></button></div><p class="pad" data-t="journalIntro"></p><div id="rows"></div></div></section>
+<section id="wallet" hidden><div class="panel"><div class="bar"><h2 data-t="wallet"></h2><span class="tag">Data API v2</span></div><div class="pad"><p data-t="public"></p><form id="lookup" autocomplete="off"><input id="address" dir="ltr" placeholder="0x…" aria-label="Polygon" maxlength="42" required><button class="primary" data-t="analyze"></button></form><div id="analytics" aria-live="polite"></div></div></div></section>
+<footer><span id="connection"></span><span data-t="resolution"></span><span id="utc" dir="ltr"></span></footer>
+</main>
+<dialog id="modal"><div class="bar"><h2 id="dialogTitle"></h2><button id="close">✕</button></div><div class="pad"><div id="body"></div><button class="primary" id="confirm" hidden></button></div></dialog>
+<script type="module" src="/app.js"></script></body></html>

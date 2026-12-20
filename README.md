@@ -1,0 +1,20 @@
+# Freight Train · BTC 5m
+[עברית](README.he.md)
+
+Local 5-minute market analysis bot and paper terminal for Polymarket Bitcoin Up or Down. Check both order books, compare fee-adjusted break-even prices and replay simulated fills. No wallet signing, automated orders or real Builder revenue.
+
+![Freight Train](docs/terminal.png)
+
+## Run
+Use Node 24.18 or later. Run `npm test` then `npm start`. Open http://127.0.0.1:48731 and select English or Hebrew. No packages required. The CLI stores its local state in .freight-train under the launch directory. Clone the repository to generate historical reports. The ledger stays in .local and is shared by local tabs.
+
+The blue comparison shows lower fees plus depth cost. Green in scenario mode depends on your own probability. The optional DeepSeek V4.1 Flash commentary uses the local signed-in Ollama gateway. When enabled (off by default), public top-of-book values and time remaining go to Ollama Cloud about every 20 seconds while the desk is visible. Click the model to pause. No prediction or trade control. Public address lookup sends the supplied address to Polymarket.
+
+Coinbase is indicative. Wait for Polymarket resolution. Simulated purchases require a fresh full fill after at least 850 ms, within the approved total. Venue fee per level is shares × rate × price × (1 − price), plus a hypothetical 0.1% Builder charge on notional. Limits are 200 shares, 100 pUSD per order and a 100 pUSD daily risk budget. A position can lose its entire cost.
+
+## Backtest
+Run `node download.mjs`, `node resolve.mjs`, then `node backtest.mjs`. Allow 1.5 GB of disk space. Reload Backtest. [Public snapshots](https://github.com/gensx-x1/polymarket-btc-eth-updown-data) stay local. Gamma supplies outcomes and historical fees.
+
+![Historical simulation](docs/lab.png)
+
+6–18 Aug 2026 UTC. At second 240 compare execution cost or select the higher ask. Require both books for 10 shares. Accept only the first snapshot after the delay, within 2.2 seconds of the target, at no higher total. Hold until resolution. No queue, full depth or true settlement delays. Default ignores the daily cap. Limited mode assumes instant settlement. Last 30% is chronological, not independent validation. Neither DeepSeek forecasts nor a private strategy were tested. No live execution, eligibility or wallet integration has been verified.

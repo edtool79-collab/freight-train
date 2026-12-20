@@ -1,0 +1,22 @@
+[
+  {
+    "file": "pm_btc_eth_5m_15m_20260806T104307Z_0000.db.zst",
+    "sha256": "83d968e8cf2c2d85c834ff288eae3ff44234ca4c5908d49a065a8ba1b81c3082"
+  },
+  {
+    "file": "pm_btc_eth_5m_15m_20260808T190001Z_0001.db.zst",
+    "sha256": "ab958d3a9689d54e5507caf399c5937cdd2d713558d85cd70763b0f18962134a"
+  },
+  {
+    "file": "pm_btc_eth_5m_15m_20260811T040001Z_0002.db.zst",
+    "sha256": "49100b3aa3e5a9dd1d3111cc3b7804cbbd0d3ca34eaa1899c7224ce986833b38"
+  },
+  {
+    "file": "pm_btc_eth_5m_15m_20260813T123001Z_0003.db.zst",
+    "sha256": "3ee16cec165a0521f23cca9a0c14c442699f363038bdf667d50db140a511a16c"
+  },
+  {
+    "file": "pm_btc_eth_5m_15m_20260816T024502Z_0004.db.zst",
+    "sha256": "325b6d516b5e5482c707292d9a071d08132c623d83997a94b0b31135472a8be1"
+  }
+]
