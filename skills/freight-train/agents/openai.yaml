@@ -1,0 +1,4 @@
+interface:
+  display_name: "Freight Train"
+  short_description: "Compare live Bitcoin 5-minute market quotes"
+  default_prompt: "Use $freight-train to compare both sides of the current BTC five-minute book."
