@@ -1,6 +1,6 @@
 import {state,action,readiness} from './browser.mjs'
 import {words} from './lang.js'
-import {cfg,quote,slot,funds,compare} from './engine.mjs'
+import {cfg,quote,slot,funds,compare,byBudget} from './engine.mjs'
 const $=s=>document.getElementById(s),all=s=>[...document.querySelectorAll(s)]
 let lang=localStorage.getItem('lang')==='he'?1:0,side='Up',period=30,tab='desk',data={rows:[]},sync=0,stamp=0,draft=null,inflight=false,mouse=null,lookup=null,lastRows='',message='',lastWindow=null
 const t=k=>words[k]?.[lang]||words.invalid[lang],now=()=>sync+performance.now()-stamp
@@ -90,7 +90,83 @@ function radar(){
 for(const k of ['Up','Down'])$('rank'+k).onclick=()=>$(k).click()
 $('manual').onchange=$('prob').oninput=radar
 $('ai').onclick=()=>{ai=!ai;localStorage.setItem('agentOff',ai?'0':'1');radar()}
+function plans(){
+ const n=now(),s={...snapshot(),paused:data.paused},m=funds(data.rows,n)
+ return ['Up','Down'].map(k=>byBudget(s,k,$('budget').valueAsNumber,m,n))
+}
+function studio(){
+ const list=plans(),s=snapshot(),keys=['Up','Down'],n=now()
+ text('budgetOut','$'+$('budget').value)
+ text('depthTime',sync?time(n,true)+' UTC  ·  '+$('clock').textContent:'—')
+ keys.forEach((k,i)=>{
+ const q=list[i],el=$('pick'+k),ok=!q.errs.length
+ el.setAttribute('aria-pressed',k===side)
+ const title=node('strong',(i?'↘ ':'↗ ')+t(k),i?'red':'green')
+ const heading=node('div','','ctop');heading.append(title,node('b',ok?q.qty+' '+t('units'):'—'))
+ text('p'+k,t(k)+'  '+(ok?cents(q.breakeven):'—'))
+ el.replaceChildren(heading,...(ok?[line(t('total'),money(q.total)),line(t('winNet'),money(q.qty-q.total)),line(t('loseNet'),money(-q.total))]:[node('small',q.errs.map(t).join(' · '))]))
+ })
+ const chosen=list[keys.indexOf(side)]
+ $('planReview').disabled=!!chosen.errs.length||inflight||!!data.busy
+ text('planReview',t('plan')+' · '+t(side)+' · ≤ $'+$('budget').value)
+ const c=$('depthPlot'),w=c.clientWidth,h=c.clientHeight
+ if(!w||!h)return
+ const scale=Math.min(devicePixelRatio,2)
+ c.width=w*scale;c.height=h*scale
+ const ctx=c.getContext('2d');ctx.scale(scale,scale)
+ const x=i=>9+(w-60)*i/200,y=p=>10+(h-38)*(1-p/1.05)
+ ctx.font='11px monospace';ctx.fillStyle='#a4adbc'
+ for(const p of [0,.25,.5,.75,1]){
+ ctx.strokeStyle='#2c343f';ctx.beginPath();ctx.moveTo(9,y(p));ctx.lineTo(w-51,y(p));ctx.stroke()
+ ctx.fillText(p*100+'¢',w-44,y(p)+4)
+ }
+ for(const i of [0,50,100,150,200])ctx.fillText(String(i),x(i)-5,h-8)
+ if(!s||!s.active)return
+ keys.forEach((k,j)=>{
+ const b=s.books[k],color=j?'#ff7483':'#45deb3'
+ if(!b||!(n-b.time<=cfg.maxAge&&n-b.time>=-1000)||!Number.isFinite(s.rate))return
+ ctx.strokeStyle=color;ctx.lineWidth=2.4;ctx.beginPath()
+ let first=true,last=0
+ for(let i=Math.max(1,Math.ceil(b.min));i<=200;i++){
+ const p=quote(s,k,i,{cash:Infinity,room:Infinity},n).breakeven
+ if(!Number.isFinite(p))break
+ if(first)ctx.moveTo(x(i),y(p));else ctx.lineTo(x(i),y(p))
+ first=false;last=i
+ }
+ ctx.stroke()
+ if(last){
+ const q=list[j]
+ if(q.qty){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x(q.qty),y(q.breakeven),5,0,Math.PI*2);ctx.fill()}
+ }
+ })
+ if(cursor!==null){
+ const px=x(cursor)
+ ctx.strokeStyle='#ffb14d';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px,0);ctx.lineTo(px,h-23);ctx.stroke()
+ const label=cursor+' '+t('units')+' · '+keys.map(k=>cents(quote(s,k,cursor,funds(data.rows,n),n).breakeven)).join(' / ')
+ const len=ctx.measureText(label).width,tx=Math.max(5,Math.min(px+6,w-len-5))
+ ctx.fillStyle='#101318';ctx.fillRect(tx-4,0,len+8,18)
+ ctx.fillStyle='#ffb14d';ctx.fillText(label,tx,13)
+ }
+}
+let cursor=null
+const plot=$('depthPlot')
+plot.onpointerdown=e=>{plot.setPointerCapture(e.pointerId);plot.onpointermove(e)}
+plot.onpointermove=e=>{cursor=Math.max(1,Math.min(200,Math.round((e.offsetX-9)*200/(plot.clientWidth-60))));if(e.buttons===1){
+ const q=quote({...snapshot(),paused:data.paused},side,cursor,funds(data.rows,now()),now())
+ if(!q.errs.length)$('budget').value=Math.ceil(q.total)
+ }studio()}
+plot.onpointerleave=plot.onpointercancel=()=>{cursor=null;studio()}
+new ResizeObserver(studio).observe(plot)
+$('budget').oninput=studio
+for(const k of ['Up','Down'])$('pick'+k).onclick=()=>$(k).click()
+$('planReview').onclick=()=>{
+ const q=plans()[side==='Up'?0:1]
+ if(q.errs.length)return studio()
+ $('qty').value=q.qty;message='';render()
+ if(ticket().total<=Number($('budget').value))$('place').click()
+}
 function render(){
+ studio()
  radar()
  const s=snapshot(),b=s?.books[side],n=now(),m=funds(data.rows,n)
  if(sync&&lastWindow!==slot(n)){

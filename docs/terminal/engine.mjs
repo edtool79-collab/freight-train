@@ -48,6 +48,18 @@ export function quote(snapshot,side,qty,money,now=Date.now()){
  if(total>money.room)errs.push('daily')
  return {errs,qty,value:round(value),avg:round(value/qty),impact:round(value-ask*qty),fee:round(fee),builder,total,breakeven:round(total/qty),fills,time}
 }
+export function byBudget(s,side,budget,money,at){
+ const min=Math.max(1,Math.ceil(s?.books?.[side]?.min))
+ if(!Number.isFinite(min)||!Number.isFinite(budget)||budget<=0)return {errs:['offline']}
+ let lo=min,hi=cfg.maxShares,found
+ while(lo<=hi){
+ const mid=Math.floor((lo+hi)/2),q=quote(s,side,mid,money,at)
+ if(!q.errs.length&&q.total<=budget){found=q;lo=mid+1}else hi=mid-1
+ }
+ if(found)return found
+ const q=quote(s,side,min,money,at)
+ return q.errs.length?q:{errs:['moreBudget']}
+}
 export function compare(up,down,p=null){
  const blocked=up.errs.length||down.errs.length||p!==null&&!(Number.isFinite(p)&&p>=0&&p<=1)
  if(blocked)return {reason:'blocked',scores:[]}

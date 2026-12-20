@@ -1,11 +1,23 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {normalize,quote,slot,funds,authorize,result,settle,portfolio} from '../engine.mjs'
+import {normalize,quote,slot,funds,authorize,result,settle,portfolio,byBudget} from '../engine.mjs'
 const start=1800000000,now=start*1000+40000
 const book={time:now,bids:[[.48,40]],asks:[[.5,6],[.52,5]],min:5}
 const s={start,books:{Up:book,Down:book},rate:.05,active:true}
 const a={start,key:'12345678-1234-4234-8234-123456789012',cap:8,qty:10,side:'Up',seen:now}
 const calc=(x={},n=10,t=now)=>quote({...s,books:{Up:{...book,...x}}},'Up',n,funds([],now),t)
+test('budget accounts for depth, both fees, minimums and stale books',()=>{
+ const calcBudget=(b,time=now)=>byBudget(s,'Up',b,funds([],time),time)
+ assert.equal(calcBudget(2).errs[0],'moreBudget')
+ assert.equal(calcBudget(5).qty,9)
+ assert.equal(calcBudget(100).qty,11)
+ assert.ok(calcBudget(20,now+5000).errs.includes('stale'))
+ for(let i=300;i<600;i++){
+ const r=calcBudget(i/100)
+ assert.ok(r.total<=i/100)
+ if(r.qty<11)assert.ok(calc({},r.qty+1).total>i/100)
+ }
+})
 test('sort and verify both identifiers',()=>{
  const r={asset_id:'2',market:'event',timestamp:now,bids:[{price:.45,size:1},{price:.49,size:2}],asks:[{price:.52,size:2},{price:.5,size:5}]}
  assert.equal(normalize(r,'2','event').bids[0][0],.49)

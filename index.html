@@ -10,7 +10,16 @@
 <select id="slice"><option value="full" data-t="full"></option><option value="early" data-t="early"></option><option value="late" data-t="holdout"></option><option value="limited" data-t="limited"></option></select>
 <div id="report"></div><p data-t="caveat"></p></section>
 <div id="desk">
-<small data-t="bot"></small>
+<section id="studio" class="panel">
+<div class="curve"><div class="ctop"><b data-t="depthTitle"></b><span id="depthTime" dir="ltr"></span></div>
+<div class="prices"><span class="green" id="pUp"></span><span class="red" id="pDown"></span></div>
+<canvas id="depthPlot" dir="ltr"></canvas>
+<small data-t="curveHelp"></small></div>
+<div class="planner"><div class="ctop"><label for="budget" data-t="budget"></label><strong id="budgetOut" dir="ltr"></strong></div>
+<input id="budget" type="range" min="1" max="100" step="1" value="10" dir="ltr">
+<div class="options"><button id="pickUp"></button><button id="pickDown"></button></div>
+<button class="primary" id="planReview" disabled></button><small data-t="noCommission"></small></div>
+</section>
 <link rel="stylesheet" href="/radar.css">
 <div class="radar panel">
 <div class="radarHead"><div><div class="radarTitle"><span class="pulse"></span><b data-t="radar"></b> <small id="updated"></small></div>

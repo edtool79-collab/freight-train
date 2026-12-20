@@ -19,6 +19,18 @@
 #lab p{color:#bbc4d2}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:22px 0}.metrics div{background:#0e1116;padding:12px;border-radius:8px}.metrics strong{display:block;direction:ltr;font:600 20px var(--num);margin-top:6px}
 .bars>div{display:grid;grid-template-columns:94px 1fr 84px;gap:8px;font:13px var(--num);margin:9px 0}.bars>div>div{background:#202530;position:relative}.bars i{position:absolute;height:100%}.bars b{text-align:right}
 @media(max-width:600px){nav button{padding-inline:6px;font-size:12px}.metrics{grid-template-columns:1fr 1fr}}
+#studio{display:grid;grid-template-columns:1.25fr 1fr;margin-bottom:14px;background:linear-gradient(118deg,#171e27,#111419 70%);overflow:hidden}
+.curve,.planner{min-width:0;padding:20px 24px}.planner{border-inline-start:1px solid var(--line)}
+.ctop,.prices{display:flex;justify-content:space-between;align-items:center;gap:10px}.prices{justify-content:flex-start;gap:22px;font:600 18px var(--num);margin:12px 0}
+#depthTime{font:12px var(--num);color:#a7b2be}#depthPlot{display:block;width:100%;height:168px;touch-action:pan-y;cursor:crosshair}
+#studio small{font-size:12px;display:block;color:#aab4bf;margin-top:6px}#budgetOut{font:600 24px var(--num);color:var(--hot)}
+#budget{display:block;width:100%;padding:0;height:22px;margin:8px 0 12px;accent-color:var(--hot);cursor:pointer}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px}.options button{padding:12px;border:1px solid #343b43;border-radius:10px;background:#101318;text-align:start;min-height:116px}
+#pickUp[aria-pressed=true]{background:#102821;border-color:#45deb3}#pickDown[aria-pressed=true]{background:#2f1c24;border-color:#ff7483}
+.options .ctop{margin-bottom:8px;flex-wrap:wrap;font-size:13px}.options .line{font-size:12px;margin:4px 0;gap:5px;flex-wrap:wrap}.options .line b{direction:ltr}
+#planReview{width:100%;margin-top:12px}.planner>small{text-align:center}
+@media(max-width:1000px){#studio{grid-template-columns:1fr}.planner{border:0;border-top:1px solid var(--line)}.curve,.planner{padding:14px}#depthPlot{height:120px}.options button{padding:8px}.prices{font-size:15px}.options .ctop{gap:4px}.options .line{font-size:11px}}
+#depthPlot{position:relative;inset:auto}
 @media(prefers-reduced-motion:reduce){.pulse{animation:none}}
 #share{padding:7px 12px;border-radius:6px;background:#234338;color:#8df6cf}#activeRate{padding:12px;background:#152a2a;border:1px solid #27534e;border-radius:8px;margin:10px 0}#activeRate .line{gap:10px;font-size:12px}#activeRate small{display:block;margin-top:6px}
 
