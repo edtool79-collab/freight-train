@@ -1,15 +1,21 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Freight Train — Bitcoin 5-minute market analysis bot</title>
-<meta name="description" content="Compare Polymarket BTC Up and Down order books, model fills after fees and replay historical markets locally.">
-<meta property="og:image" content="https://edtool79-collab.github.io/freight-train/terminal.png">
-<style>
-*{box-sizing:border-box}body{margin:auto;padding:26px 5vw;max-width:1400px;background:#0c0e11;color:#f5f5f5;font:17px/1.55 system-ui,sans-serif}nav,section{display:flex;justify-content:space-between;align-items:center;gap:30px}nav{border-bottom:1px solid #30343a;padding-bottom:22px}nav strong{letter-spacing:-1px;font-size:23px}b,small{color:#ffb14d}small{letter-spacing:2px;font-weight:700}a{color:inherit}section{padding:6vw 0}h1{font-size:clamp(44px,6vw,90px);letter-spacing:-.06em;line-height:1.02;margin:20px 0}p{color:#adb7c6;max-width:590px}.cta{display:inline-block;background:#ffb14d;color:#13171d;text-decoration:none;padding:14px 21px;border-radius:8px;font-weight:700;margin:8px 16px 10px 0}aside{width:35%;min-width:300px;background:#171b21;border-radius:18px;border:1px solid #353b44;padding:28px}output{font:700 46px monospace;color:#45deb3;display:block}input{width:100%;accent-color:#ffb14d}img{max-width:100%;border-radius:14px;border:1px solid #323742}footer{padding:40px 0;color:#acb5c5}code{font-size:15px} @media(max-width:810px){section{display:block}aside{width:100%;margin-top:30px}nav{font-size:14px}}
-</style></head><body>
-<nav><strong><b>❯❯</b> Freight Train</strong><a href="https://github.com/edtool79-collab/freight-train">GitHub ↗</a></nav>
-<section><div><small>BTC / 5 MINUTES · POLYMARKET</small>
-<h1>What does a<br>50¢ fill cost?</h1>
-<p>A local market analysis bot for Bitcoin Up or Down. Compare live depth, test your break-even price and replay a paper fill after the book moves.</p>
-<a class="cta" href="./terminal/">Open live terminal ↗</a> <a href="https://github.com/edtool79-collab/freight-train#run">Run locally</a>
-<p>Free · Paper trading only · No wallet needed<br>Live prices, simulated fills. Export your journal before closing the tab.</p></div>
-<aside><small>FEE SIMULATOR</small><p>Average fill <b id="price">50¢</b></p><input aria-label="Fill price in cents" id="p" type="range" min="1" max="99" value="50"><p>Break-even win rate</p><output id="rate">51.30%</output><p id="cost"></p><p>Example with a 0.05 venue coefficient and a simulated 0.1% Builder fee. No live quote.</p></aside></section>
-<img src="terminal.png" alt="Live order book, Bitcoin chart and simulated order review in Freight Train"><footer>Optional DeepSeek commentary via Ollama Cloud. No automatic orders or profit guarantees. Independent project. <a href="https://github.com/edtool79-collab/freight-train/blob/main/README.he.md">עברית</a></footer>
-<script>const el=id=>document.getElementById(id);function calc(){let x=el('p').value/100,y=x+.05*x*(1-x)+x*.001;el('price').textContent=el('p').value+'¢';el('rate').textContent=(y*100).toFixed(3)+'%';el('cost').textContent='100 shares · $'+(y*100).toFixed(3)+' total'}el('p').oninput=calc;calc()</script></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Freight Train · Bitcoin Above or Below</title><meta name="description" content="Compare both sides of the current Polymarket Bitcoin five-minute window using live order books and fee-adjusted break-even prices."><link rel="icon" href="terminal/icon.svg"><link rel="stylesheet" href="world.css"></head>
+<body>
+<header><a class="brand" href="./"><img src="terminal/icon.svg" alt="">Freight Train</a><nav><a href="./terminal/" data-en="Terminal ↗" data-he="מסוף ↗"></a><button id="motion">Ⅱ</button><button id="lang">עברית</button></nav></header>
+<main>
+<div class="ticker"><b>₿ BTC / USD</b><span id="window"></span><span id="time"></span></div>
+<h1 data-en="Where will Bitcoin finish?" data-he="איפה הביטקוין יסיים?"></h1>
+<div id="target"></div>
+<div id="worlds"></div>
+<div class="controls">
+<div><label for="size" data-en="Shares per side" data-he="מניות לכל צד"></label><input type="number" min="1" max="200" value="10" id="size" inputmode="numeric"></div>
+<div class="chance"><label><input type="checkbox" id="custom"><span data-en="My chance of Up" data-he="הערכת הסיכוי שלי לעלייה"></span></label><input type="range" id="prob" min="0" max="100" value="50" disabled dir="ltr" aria-label="Up %"><b id="percent"></b></div>
+</div>
+<p id="decision"></p>
+<div class="foot"><span data-en="Preview only · No orders or fees collected" data-he="תצוגה מקדימה בלבד · אין שליחה או גבייה"></span><span id="fees"></span></div>
+<details><summary data-en="How settlement & fees work" data-he="איך נקבעות התוצאה והעמלות"></summary>
+<p data-en="Polymarket compares Chainlink’s 60-second averages at the start and end. A tie resolves Up. Prices come from the visible asks. Break-even equals total cost per share for a $1 payout. Your probability is a scenario, not a forecast." data-he="פולימרקט משווה את ממוצעי Chainlink ל־60 שניות בפתיחה ובסיום. שוויון נחשב לעלייה. נקודת האיזון היא העלות הכוללת למניה שתשלם דולר אם צדקתם. ההסתברות שהזנתם היא תרחיש אישי."></p>
+<a href="./fees.html" data-en="Fee calculator ↗" data-he="מחשבון עמלות ↗"></a></details>
+</main>
+<dialog id="review"><button id="close" aria-label="Close">×</button><h2 id="heading"></h2><div id="lines"></div><p id="notice"></p><a id="inside" class="cta" href="./terminal/"></a><a id="outside" target="_blank" rel="noopener noreferrer"></a><small id="handoff"></small></dialog>
+<script type="module" src="world.js"></script></body></html>

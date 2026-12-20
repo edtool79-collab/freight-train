@@ -351,6 +351,14 @@ function clock(){
 }
 setLanguage();clock();refresh();setInterval(clock,250);setInterval(radar,1000)
 let checked=null
+const requested=/^#(\d{10})-(Up|Down)-(\d{1,3})$/.exec(location.hash)
+if(requested&&Number(requested[1])===slot()&&Number(requested[3])>=1&&Number(requested[3])<=200){
+ $('qty').value=requested[3]
+ $('qty').dispatchEvent(new Event('input'))
+ $(requested[2]).click()
+ window.history.replaceState(null,'',location.pathname+location.search)
+ document.querySelector('.ticket').scrollIntoView({block:'center'})
+}
 let connectedProvider=null,connectionRevision=0
 function detach(){
  connectionRevision++
