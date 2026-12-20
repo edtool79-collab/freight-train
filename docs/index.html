@@ -8,8 +8,8 @@
 <section><div><small>BTC / 5 MINUTES · POLYMARKET</small>
 <h1>What does a<br>50¢ fill cost?</h1>
 <p>A local market analysis bot for Bitcoin Up or Down. Compare live depth, test your break-even price and replay a paper fill after the book moves.</p>
-<a class="cta" href="https://github.com/edtool79-collab/freight-train#run">Run locally ↗</a> <a href="terminal.png">View terminal</a>
-<p>Free · MIT · Paper trading only · No wallet needed</p></div>
+<a class="cta" href="./terminal/">Open live terminal ↗</a> <a href="https://github.com/edtool79-collab/freight-train#run">Run locally</a>
+<p>Free · Paper trading only · No wallet needed<br>Live prices, simulated fills. Export your journal before closing the tab.</p></div>
 <aside><small>FEE SIMULATOR</small><p>Average fill <b id="price">50¢</b></p><input aria-label="Fill price in cents" id="p" type="range" min="1" max="99" value="50"><p>Break-even win rate</p><output id="rate">51.30%</output><p id="cost"></p><p>Example with a 0.05 venue coefficient and a simulated 0.1% Builder fee. No live quote.</p></aside></section>
 <img src="terminal.png" alt="Live order book, Bitcoin chart and simulated order review in Freight Train"><footer>Optional DeepSeek commentary via Ollama Cloud. No automatic orders or profit guarantees. Independent project. <a href="https://github.com/edtool79-collab/freight-train/blob/main/README.he.md">עברית</a></footer>
 <script>const el=id=>document.getElementById(id);function calc(){let x=el('p').value/100,y=x+.05*x*(1-x)+x*.001;el('price').textContent=el('p').value+'¢';el('rate').textContent=(y*100).toFixed(3)+'%';el('cost').textContent='100 shares · $'+(y*100).toFixed(3)+' total'}el('p').oninput=calc;calc()</script></body></html>
