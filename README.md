@@ -12,6 +12,9 @@ The blue comparison shows lower fees plus depth cost. Green in scenario mode dep
 
 Coinbase is indicative. Wait for Polymarket resolution. Simulated purchases require a fresh full fill after at least 850 ms, within the approved total. Venue fee per level is shares × rate × price × (1 − price), plus a hypothetical 0.1% Builder charge on notional. Limits are 200 shares, 100 pUSD per order and a 100 pUSD daily risk budget. A position can lose its entire cost.
 
+## Agent skill
+[Freight Train](skills/freight-train/SKILL.md) reads the public book without a wallet or local server. From a clone, run `node skills/freight-train/scripts/book.mjs` for JSON.
+
 ## Backtest
 Run `node download.mjs`, `node resolve.mjs`, then `node backtest.mjs`. Allow 1.5 GB of disk space. Reload Backtest. [Public snapshots](https://github.com/gensx-x1/polymarket-btc-eth-updown-data) stay local. Gamma supplies outcomes and historical fees.
 
