@@ -18,7 +18,7 @@
 <div class="scenario"><label><input type="checkbox" id="manual"><span data-t="scenario"></span> <b id="probability"></b></label>
 <input type="range" id="prob" min="0" max="100" value="50" disabled dir="ltr" aria-label="Up %"></div></div>
 <div id="compare"><button id="rankUp"></button><button id="rankDown"></button></div>
-<div class="advisor"><button id="check" data-t="check"></button><span id="status" data-t="session"></span></div><div hidden><button id="ai" aria-pressed="true"></button><div><span id="comment"></span> <small id="since"></small></div></div></div>
+<div class="advisor"><button id="check" data-t="check"></button><button id="share" data-t="share"></button><span id="status" data-t="session"></span></div><div hidden><button id="ai" aria-pressed="true"></button><div><span id="comment"></span> <small id="since"></small></div></div></div>
 <div class="strip panel">
 <div><small data-t="spot"></small><strong id="spot" dir="ltr"></strong><span id="feed"></span></div>
 <div><small data-t="target"></small><strong id="target" dir="ltr"></strong><span id="source"></span></div>
@@ -30,7 +30,7 @@
 <div class="panel ticket"><div class="bar"><h2 data-t="ticket"></h2><span class="tag" data-t="only"></span></div>
 <div class="pad"><div class="seg sides"><button id="Up"></button><button id="Down"></button></div>
 <label for="qty" data-t="quantity"></label><div class="amount"><input id="qty" type="number" inputmode="numeric" value="10" min="1" max="200" step="1"><button data-n="5">5</button><button data-n="25">25</button><button data-n="50">50</button><button data-n="100">100</button></div>
-<div id="quote"></div><div id="warning" role="status"></div><button id="place" class="primary" disabled></button><div class="fine" data-t="delay"></div>
+<div id="activeRate" hidden></div><div id="quote"></div><div id="warning" role="status"></div><button id="place" class="primary" disabled></button><div class="fine" data-t="delay"></div>
 <details><summary data-t="limits"></summary><p id="limits"></p></details></div></div>
 <div class="panel tape"><div class="bar"><h2 data-t="recent"></h2><button id="all" data-t="all"></button></div><div id="mini"></div></div></div></div>
 <section id="journal" hidden><div class="panel"><div class="bar"><h2 data-t="journal"></h2><button id="export" data-t="export"></button></div><p class="pad" data-t="journalIntro"></p><div id="rows"></div></div></section>

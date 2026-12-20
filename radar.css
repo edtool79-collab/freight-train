@@ -20,3 +20,4 @@
 .bars>div{display:grid;grid-template-columns:94px 1fr 84px;gap:8px;font:13px var(--num);margin:9px 0}.bars>div>div{background:#202530;position:relative}.bars i{position:absolute;height:100%}.bars b{text-align:right}
 @media(max-width:600px){nav button{padding-inline:6px;font-size:12px}.metrics{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+#share{padding:7px 12px;border-radius:6px;background:#234338;color:#8df6cf}#activeRate{padding:12px;background:#152a2a;border:1px solid #27534e;border-radius:8px;margin:10px 0}#activeRate .line{gap:10px;font-size:12px}#activeRate small{display:block;margin-top:6px}

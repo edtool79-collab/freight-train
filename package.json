@@ -1,10 +1,54 @@
 {
- "name":"freight-train-btc","version":"0.1.0","type":"module",
- "description":"Bitcoin 5-minute Polymarket analysis bot with live depth, fee simulation and historical replay.",
- "license":"MIT","engines":{"node":">=24.18.0"},
- "repository":"github:edtool79-collab/freight-train",
- "keywords":["polymarket","bitcoin","orderbook","backtesting","paper-trading","ollama"],
- "bin":{"freight-train-btc":"cli.mjs"},
- "files":["cli.mjs","builder.mjs","docs/terminal.png","REVIEW.md","server.mjs","engine.mjs","analyst.mjs","market.mjs","index.html","app.js","lang.js","icon.svg","style.css","radar.css","README.he.md","docs/desk.png","docs/lab.png","backtest.mjs","replay.mjs","resolve.mjs","download.mjs","datasets.json","tests"],
- "scripts":{"start":"node server.mjs","test":"node --test tests/*.test.mjs"}
+  "name": "freight-train-btc",
+  "version": "0.2.0",
+  "type": "module",
+  "description": "Bitcoin 5-minute Polymarket analysis bot with live depth, fee simulation and historical replay.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.18.0"
+  },
+  "repository": "github:edtool79-collab/freight-train",
+  "keywords": [
+    "polymarket",
+    "bitcoin",
+    "orderbook",
+    "backtesting",
+    "paper-trading",
+    "ollama"
+  ],
+  "bin": {
+    "freight-train-btc": "cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "builder.mjs",
+    "docs/terminal.png",
+    "REVIEW.md",
+    "server.mjs",
+    "engine.mjs",
+    "analyst.mjs",
+    "market.mjs",
+    "index.html",
+    "app.js",
+    "lang.js",
+    "icon.svg",
+    "style.css",
+    "radar.css",
+    "README.he.md",
+    "docs/desk.png",
+    "docs/lab.png",
+    "backtest.mjs",
+    "replay.mjs",
+    "resolve.mjs",
+    "download.mjs",
+    "datasets.json",
+    "tests",
+    "execution.mjs",
+    "routing.mjs",
+    "skills"
+  ],
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  }
 }
