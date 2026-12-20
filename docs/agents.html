@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Freight Train · Agents</title><link rel="stylesheet" href="world.css"><style>main{text-align:start;max-width:800px}pre{overflow:auto;border:1px solid #333b48;padding:16px;border-radius:12px;background:#121825;color:#87f4cc}main a{color:#ffca72}h1{font-size:40px}section{padding:10px 0;border-top:1px solid #333b48}</style></head>
+<body><header><a class="brand" href="./"><img src="terminal/icon.svg" alt="">Freight Train</a><a href="#he">עברית</a></header>
+<main><h1>Bring your agent to the book</h1><p>Compare BTC five-minute execution costs. Send a current quote to a person for review. No account, keys or trading permissions.</p>
+<a href="https://github.com/edtool79-collab/freight-train/releases/latest">Download source ↗</a> · <a href="https://github.com/edtool79-collab/freight-train/releases/download/v0.3.0/freight-train-skill.zip">Agent Skill ↗</a>
+<h2>1 · Run locally</h2><p>Extract the project and open its folder. Use Node 24.18+ with internet access. The first command compares 10 shares. The second adds your own 55% Up assumption.</p>
+<pre>node agent-cli.mjs 10
+node agent-cli.mjs 10 0.55
+node agent-cli.mjs --history 6</pre>
+<h2>2 · Connect MCP</h2><p>Set the absolute file path in the client configuration. This is a local stdio server. Use <code>btc_compare</code> with shares and optional upProbability, or <code>btc_history</code> with count from 1 to 12.</p>
+<pre>{"mcpServers":{"freight-train":{
+  "command":"node",
+  "args":["/absolute/path/to/agent-cli.mjs","--mcp"]
+}}}</pre>
+<h2>3 · Integrate a bot</h2><p>Start the local service with <code>node server.mjs</code>. Request a quote from the same machine. Keep the service on loopback.</p>
+<pre>GET http://127.0.0.1:48731/api/agent/compare?shares=10</pre>
+<p>Window times are Unix seconds. Quote timestamps and expiry use milliseconds. Treat wait, missing values and expired data as unavailable. Compare only inside one window. A reviewUrl opens the current prices with a side and quantity selected. No order is submitted. The estimate uses the active Taker fee and visible depth. The paper terminal models 0.1% separately. Calling tools earns no fees.</p>
+<section id="he" dir="rtl" lang="he"><h2>חיבור סוכנים ובוטים</h2><p>הורידו את קוד המקור ופתחו את התיקייה עם Node 24.18 ומעלה. הפקודות למעלה מחזירות השוואה של עשר מניות, תרחיש עם הערכת סיכוי אישית של 55% ושש הכרעות אחרונות. בחיבור MCP החליפו את הנתיב בנתיב המלא במחשב שלכם.</p><p>הכלים לקריאה בלבד. במצב wait או לאחר תפוגה נדרשת הצעה חדשה. הקישור מוביל לבדיקת המחירים בידי אדם. החישוב משתמש בתעריף הפעיל. מסוף הנייר מדמה בנפרד עמלה של 0.1%. אין מסחר או חיוב כספי.</p></section></main></body></html>

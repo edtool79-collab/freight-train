@@ -5,6 +5,7 @@ import {setTimeout as wait} from 'node:timers/promises'
 import {cfg,slot,authorize,settle,result,portfolio} from './engine.mjs'
 import {get,event,market,updateSpot,chart} from './market.mjs'
 import {insight} from './analyst.mjs'
+import {inspect} from './agent.mjs'
 const testing=process.argv.includes('--isolated-test')
 const port=testing?48732:48731,base='http://127.0.0.1:'+port,dir=new URL('./',import.meta.url)
 if(!process.argv.includes('--cli'))process.chdir(fileURLToPath(dir))
@@ -78,6 +79,11 @@ const server=http.createServer(async(req,res)=>{
  try{
  if(req.headers.host!=='127.0.0.1:'+port||req.headers.origin&&req.headers.origin!==base)return json({error:'invalid'},403)
  const u=req.url
+ if(req.method==='GET'&&u.split('?')[0]==='/api/agent/compare'){
+ const p=new URL(u,base).searchParams
+ if([...p.keys()].some(k=>!['shares','upProbability'].includes(k)||p.getAll(k).length!==1||!p.get(k).trim()))return json({error:'invalid'},400)
+ return json(await inspect({shares:Number(p.get('shares')??10),upProbability:p.has('upProbability')?Number(p.get('upProbability')):null}))
+ }
  if(req.method==='GET'&&Object.hasOwn(files,u)){
  const file=files[u],type=file.endsWith('.css')?'text/css':file.endsWith('.html')?'text/html':file.endsWith('.svg')?'image/svg+xml':'text/javascript'
  res.setHeader('Content-Type',u==='/report.json'?'application/json':type+'; charset=utf-8')

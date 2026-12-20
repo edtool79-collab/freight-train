@@ -6,12 +6,17 @@
 <div class="ticker"><b>₿ BTC / USD</b><span id="window"></span><span id="time"></span></div>
 <h1 data-en="Where will Bitcoin finish?" data-he="איפה הביטקוין יסיים?"></h1>
 <div id="target"></div>
+<div id="referral" hidden></div>
+<section id="marketView"><div class="spotline"><span>BTC / USD · Coinbase</span><bdi id="spot">—</bdi><bdi id="delta">—</bdi></div>
+<canvas id="path" height="78" aria-label="BTC reference price and opening level"></canvas>
+<small data-en="One-minute prices · Reference only. Chainlink determines settlement." data-he="מחירי דקה לייחוס בלבד · ההכרעה לפי Chainlink."></small></section>
 <div id="worlds"></div>
 <div class="controls">
 <div><label for="size" data-en="Shares per side" data-he="מניות לכל צד"></label><input type="number" min="1" max="200" value="10" id="size" inputmode="numeric"></div>
 <div class="chance"><label><input type="checkbox" id="custom"><span data-en="My chance of Up" data-he="הערכת הסיכוי שלי לעלייה"></span></label><input type="range" id="prob" min="0" max="100" value="50" disabled dir="ltr" aria-label="Up %"><b id="percent"></b></div>
 </div>
 <p id="decision"></p>
+<section id="pulse"><div class="row"><strong data-en="Last six windows · UTC" data-he="ששת החלונות האחרונים · UTC"></strong><a href="agents.html" data-en="Connect an agent ↗" data-he="חיבור סוכן ↗"></a></div><div id="last"></div></section>
 <div class="foot"><span data-en="Preview only · No orders or fees collected" data-he="תצוגה מקדימה בלבד · אין שליחה או גבייה"></span><span id="fees"></span></div>
 <details><summary data-en="How settlement & fees work" data-he="איך נקבעות התוצאה והעמלות"></summary>
 <p data-en="Polymarket compares Chainlink’s 60-second averages at the start and end. A tie resolves Up. Prices come from the visible asks. Break-even equals total cost per share for a $1 payout. Your probability is a scenario, not a forecast." data-he="פולימרקט משווה את ממוצעי Chainlink ל־60 שניות בפתיחה ובסיום. שוויון נחשב לעלייה. נקודת האיזון היא העלות הכוללת למניה שתשלם דולר אם צדקתם. ההסתברות שהזנתם היא תרחיש אישי."></p>

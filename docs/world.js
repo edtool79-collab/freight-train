@@ -1,4 +1,5 @@
-import {market} from './terminal/market.mjs'
+import {market,updateSpot,chart} from './terminal/market.mjs'
+import {history as outcomes,metrics} from './terminal/agent.mjs'
 import {quote,cfg,slot} from './terminal/engine.mjs'
 import {builderCode} from './terminal/routing.mjs'
 import {feeStatus,preview} from './terminal/builder.mjs'
@@ -12,6 +13,7 @@ for(const [i,k] of names.entries()){
  button.className='world'
  button.innerHTML='<video muted playsinline loop preload="metadata" aria-hidden="true" poster="'+f+'.jpg" src="'+f+'.mp4"></video><div class="copy"><div class="row"><strong class="name"></strong><b class="price" dir="ltr"></b></div><div class="desc"></div><div class="values"></div><div class="enter"></div></div>'
  button.id=k;button.onclick=()=>review(i);$('worlds').append(button)
+ const meter=document.createElement('div');meter.className='meter';meter.innerHTML='<div></div><small></small>';button.querySelector('.enter').before(meter)
 }
 function motion(){
  document.querySelectorAll('video').forEach(v=>{v.muted=true;if(paused||document.hidden)v.pause();else v.play().catch(()=>{})})
@@ -44,6 +46,13 @@ function render(){
  names.forEach((k,i)=>{
  const card=$(k),q=items[i],book=snap?.books[k]
  const ask=book&&n-book.time<=cfg.maxAge&&book.time<=n+1000?book.asks[0]?.[0]:null
+ const flow=ask&&book.bids.length?metrics(book):null,meter=card.querySelector('.meter')
+ meter.hidden=!flow
+ if(flow){
+ meter.firstChild.style.setProperty('--ratio',flow.bidFraction*100+'%')
+ meter.lastChild.textContent=tr('Bids · top 3 levels ','ביקוש · 3 שכבות ')+Math.round(flow.bidFraction*100)+'%'
+ meter.title=tr('Resting shares, bids vs asks. No trade flow or forecast.','יחס כמויות קנייה ומכירה בספר בלבד. אין כאן תחזית או עסקאות שבוצעו.')
+ }
  card.querySelector('.name').textContent=i?tr('Below','מתחת'):tr('Above','מעל')
  card.querySelector('.price').textContent=ask?cents(ask):'—'
  card.querySelector('.desc').textContent=i?tr('Down · Below opening','ירידה · מתחת לפתיחה'):tr('Up · At or above opening','עלייה · בפתיחה או מעליה')
@@ -58,6 +67,7 @@ function render(){
  if(!items.every(Boolean))verdict=rem<=cfg.cutoff?tr('Window closing · Preview paused','החלון נסגר · התצוגה המקדימה מושהית'):!$('size').checkValidity()||$('size').valueAsNumber<5?tr('Choose 5–200 shares','בחרו 5–200 מניות'):!snap?tr('Connecting to live books…','מתחברים לספרי הפקודות…'):tr('Comparison paused · Check depth, spread, size and fresh prices.','ההשוואה מושהית · בדקו עומק, מרווח, כמות ועדכניות.')
  else if(custom)verdict=Math.max(...edge)<=0?tr('Neither side clears break-even at your estimate.','לפי ההערכה שלך שני הצדדים אינם עוברים את נקודת האיזון.'):tr('Higher expected value at your estimate · ','ערך צפוי גבוה יותר לפי הערכתך · ')+(edge[0]>edge[1]?tr('Up','עלייה'):tr('Down','ירידה'))
  put('decision',verdict)
+ plot(n)
  put('fees',n<until?'Builder · Taker '+rate/100+'%':tr('Builder rate unavailable','תעריף Builder אינו זמין'))
  if(chosen&&(n-chosen.time>cfg.maxAge||n>until)){chosen=null;put('notice',tr('Snapshot expired. The terminal will fetch a new quote.','תוקף המחירים פג. המסוף יחשב הצעה חדשה.'))}
 }
@@ -83,6 +93,50 @@ $('motion').onclick=()=>{paused=!paused;motion()};$('lang').onclick=()=>{he=!he;
 for(const k of ['prob','custom','size'])$(k).oninput=render
 async function poll(fn,delay){try{if(!document.hidden)await fn()}catch{}setTimeout(()=>poll(fn,delay),delay)}
 document.addEventListener('visibilitychange',()=>{motion();render()})
-lang();setInterval(render,1000)
+let past=[],lastFetch=0
+function plot(n){
+ const {candles,spot}=chart(),cv=$('path'),w=cv.clientWidth,h=78,c=cv.getContext('2d')
+ const tick=spot&&n-spot.time<10000&&n>=spot.time-1500?spot.value:null,target=snap?.source==='event'?snap.target:null
+ put('spot',tick?'$'+tick.toFixed(2):'—')
+ put('delta',tick&&target?(tick>=target?'+':'')+(tick-target).toFixed(2)+' USD':tr('Waiting for reference','ממתינים לייחוס'))
+ cv.width=w*2;cv.height=h*2;c.scale(2,2)
+ const points=candles.filter(a=>a[0]>=n/1000-900&&a[0]<=n/1000).map(a=>[a[0],a[4]])
+ if(points.length>1&&tick){
+ const numbers=points.map(a=>a[1]);if(target)numbers.push(target)
+ const min=Math.min(...numbers)-1,max=Math.max(...numbers)+1,y=v=>h-6-(h-12)*(v-min)/(max-min)
+ const x=ts=>(ts-(n/1000-900))*w/900
+ const open=x(slot(n));c.fillStyle='#ffffff08';c.fillRect(open,0,w-open,h)
+ if(target){c.strokeStyle='#ffbf69';c.setLineDash([5,4]);c.beginPath();c.moveTo(0,y(target));c.lineTo(w,y(target));c.stroke();c.setLineDash([])}
+ c.lineWidth=2
+ for(let i=1;i<points.length;i++){
+ const [a,b]=points[i-1],[u,v]=points[i]
+ if(u-a>65)continue
+ c.strokeStyle=!target?'#99caff':v>=target?'#5ff6cb':'#ff7796'
+ c.beginPath();c.moveTo(x(a),y(b));c.lineTo(x(u),y(v));c.stroke()
+ }
+ }
+ if(!document.hidden&&n-lastFetch>30000){
+ lastFetch=n;outcomes(6).then(rows=>{past=rows.rows}).catch(()=>{})
+ }
+ $('last').replaceChildren(...past.filter(r=>r.start<slot(n)&&r.start>=slot(n)-1800).map(r=>{
+ const a=document.createElement('a');a.href='https://polymarket.com/event/btc-updown-5m-'+r.start;a.target='_blank';a.rel='noreferrer'
+ const up=r.outcome==='Up',down=r.outcome==='Down'
+ a.className=up?'pos':down?'neg':''
+ a.textContent=utc(r.start)+' '+(up?'↗':down?'↘':'…');a.title=r.outcome;return a
+ }))
+}
+const handoff=/^#review=(\d{10})-(Up|Down)-(\d{1,3})-(\d{13})$/.exec(location.hash)
+function route(){
+ if(!handoff)return
+ const valid=+handoff[1]===slot()&&+handoff[3]>0&&+handoff[3]<=200
+ $('referral').hidden=false
+ if(!valid){put('referral',tr('Previous window closed. Choose again.','החלון הקודם נסגר. בחרו מחדש.'));return}
+ const side=handoff[2]
+ if(!$('referral').dataset.loaded){$('size').value=+handoff[3];$('referral').dataset.loaded='1'}
+ $(side).classList.add('highlight')
+ put('referral',tr('Agent review · ','בדיקת הצעת סוכן · ')+side+' × '+handoff[3]+(Date.now()>+handoff[4]?tr(' · Original quote expired. Check fresh prices below.',' · המחיר המקורי פג. בדקו את המחיר העדכני למטה.'):tr(' · Prices refresh here.',' · המחירים מתעדכנים כאן.')))
+}
+lang();route();setInterval(()=>{render();route();if(handoff&&+handoff[1]!==slot())$(handoff[2]).classList.remove('highlight')},1000)
+poll(updateSpot,2200)
 poll(async()=>{snap=await market();render()},1150)
 poll(async()=>{rate=(await feeStatus(builderCode)).taker;until=Date.now()+60000;render()},25000)
