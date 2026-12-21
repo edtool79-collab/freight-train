@@ -13,6 +13,29 @@ export async function officialTransport(client){
   lookup:orderId=>api.fetchOrder(client,{orderId})
  }
 }
+export function restrictedNetwork(network,verify){
+ let armed=false,busy=false,finalCheck
+ return {
+  async fetch(input,init){
+   const request=new Request(input,init)
+   const url=new URL(request.url)
+   if(!['https://clob.polymarket.com','https://relayer-v2.polymarket.com','https://gamma-api.polymarket.com'].includes(url.origin))throw Error('unexpected host')
+   if(request.method!=='GET'){
+    if(!armed||request.method!=='POST'||url.href!=='https://clob.polymarket.com/order')throw Error('write blocked')
+    armed=false
+    await verify()
+    await finalCheck()
+   }
+   return network(new Request(request,{redirect:'error',credentials:'omit',cache:'no-store',signal:AbortSignal.any([request.signal,AbortSignal.timeout(6000)])}))
+  },
+  async once(send,recheck){
+   if(busy)throw Error('duplicate')
+   finalCheck=recheck
+   busy=armed=true
+   try{return await send()}finally{busy=armed=false}
+  }
+ }
+}
 export async function walletTransport(provider,wallet,read=fetch){
  if(!liveEnabled)throw Error('live trading disabled')
  const {checkRegion}=await import('./builder.mjs')
@@ -31,13 +54,20 @@ export async function walletTransport(provider,wallet,read=fetch){
  }
  await verify()
  const signer=signerFrom(createWalletClient({account,chain:polygon,transport:custom(provider,{retryCount:0})}))
- const client=await createSecureClient({signer,wallet})
+ const gate=restrictedNetwork(read,verify)
+ const client=await createSecureClient({signer,wallet,fetch:gate.fetch})
+ if(client.account.wallet.toLowerCase()!==wallet.toLowerCase())throw Error('wallet mismatch')
  const transport=await officialTransport(client)
  async function allowed(){
  await verify()
  if(await fetchClosedOnlyMode(client)!==false)throw Error('close only')
  }
- return {lookup:transport.lookup,sign:async r=>{await allowed();return transport.sign(r)},send:async o=>{await allowed();return transport.send(o)}}
+ const approved=new WeakSet()
+ return {lookup:transport.lookup,sign:async r=>{await allowed();const o=await transport.sign(r);approved.add(o);return o},send:async (o,recheck)=>{
+  if(!approved.delete(o))throw Error('unapproved or duplicate')
+  await allowed()
+  return gate.once(()=>transport.send(o),recheck)
+ }}
 }
 
 export function createRehearsal({read,book,now=Date.now,paused,ledger,confirm,transport,storage}){
@@ -62,7 +92,7 @@ export function createRehearsal({read,book,now=Date.now,paused,ledger,confirm,tr
  return {status:'unknown'}
  }
  async function once({key,start,side,qty,approvedBps}){
- if(busy||attempts.has(key)||[...attempts.values()].some(x=>x.status==='unknown'))throw Error('duplicate or unresolved')
+ if(busy||attempts.has(key)||[...attempts.values()].some(x=>['unknown','submitted'].includes(x.status)))throw Error('duplicate or unresolved')
  if(!key||!['Up','Down'].includes(side)||start!==slot(now())||paused())throw Error('blocked')
  busy=true;attempts.set(key,{status:'review'})
  try{
@@ -96,7 +126,7 @@ export function createRehearsal({read,book,now=Date.now,paused,ledger,confirm,tr
  if(fresh.errs.length||fresh.value>q.value||fresh.fills.at(-1)[0]>price||fresh.value+fresh.fee+fresh.value*approvedBps/10000>total+1e-8)throw Error('quote changed')
  record(key,{status:'unknown'})
  try{
- const receipt=await transport.send(signed)
+ const receipt=await transport.send(signed,async()=>{await inspect();check()})
  if(receipt?.ok===false){
  const rejected={status:'rejected',code:receipt.code}
  record(key,rejected);return rejected
