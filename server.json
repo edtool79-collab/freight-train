@@ -1,0 +1,10 @@
+{
+ "$schema":"https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+ "name":"io.github.edtool79-collab/freight-train",
+ "title":"Freight Train",
+ "description":"Compare Polymarket BTC five-minute books, fees and recent outcomes. Read-only, no account required.",
+ "version":"0.4.0",
+ "repository":{"url":"https://github.com/edtool79-collab/freight-train","source":"github"},
+ "websiteUrl":"https://edtool79-collab.github.io/freight-train/agents.html",
+ "remotes":[{"type":"streamable-http","url":"https://freight-train-btc.hirepulse-commerce-sandbox.workers.dev/mcp"}]
+}
