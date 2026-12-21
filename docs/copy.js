@@ -9,5 +9,3 @@ for(const button of document.querySelectorAll('[data-copy]')){
 }
 
 document.querySelector('a[href="#he"]').onclick=()=>document.getElementById('he').open=true
-function currentMarket(){document.getElementById('pmReferral').href='https://polymarket.com/event/btc-updown-5m-'+Math.floor(Date.now()/300000)*300+'?r=Edeb'}
-currentMarket();setInterval(currentMarket,1000)

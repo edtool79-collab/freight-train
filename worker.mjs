@@ -1,4 +1,5 @@
 import {dispatch} from './protocol.mjs'
+import {dimensions,record,toolCount} from './metrics.mjs'
 import {explain} from './flash.mjs'
 const origin='https://edtool79-collab.github.io'
 const allowed=['visit','return','review','wallet_view','terminal','paper_fill','agent_review','guide','source_x','source_reddit','source_discord','source_gateway','source_github','config_click','referral_click','lab_run','lab_replay','lab_card','lab_ai']
@@ -16,7 +17,7 @@ export default {async fetch(req,env,ctx){
  if(o&&o!==origin&&o!==u.origin)return json({error:'origin'},403)
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers})
  if(u.pathname==='/'&&req.method==='GET')return json({name:'Freight Train',version:'0.4.0',endpoint:u.origin+'/mcp',documentation:origin+'/freight-train/agents.html',execution:false})
- if(!['/mcp','/events','/explain'].includes(u.pathname))return json({error:'not found'},404)
+ if(!['/mcp','/events','/explain','/metrics'].includes(u.pathname))return json({error:'not found'},404)
  if(req.method!=='POST')return new Response(null,{status:405,headers:{...headers,Allow:'POST, OPTIONS'}})
  if(!req.headers.get('content-type')?.toLowerCase().startsWith('application/json'))return json({error:'json required'},415)
  const len=Number(req.headers.get('content-length'))
@@ -28,6 +29,12 @@ export default {async fetch(req,env,ctx){
  for await(const chunk of req.body){body+=decoder.decode(chunk,{stream:true});if(body.length>16384)return json({error:'too large'},413)}
  m=JSON.parse(body+decoder.decode())
  }catch{return json({jsonrpc:'2.0',error:{code:-32700,message:'Parse error'},id:null},400)}
+ if(u.pathname==='/metrics'){
+ const key=dimensions(m,'freight-train')
+ if(o!==origin||!key)return json({error:'invalid'},400)
+ await record(env.DB,key)
+ return json({ok:true})
+ }
  if(u.pathname==='/explain'){
  if(o!==origin)return json({error:'origin'},403)
  const result=await explain(m,{token:env.OLLAMA_API_KEY})
@@ -48,6 +55,7 @@ export default {async fetch(req,env,ctx){
  await dispatch(m,r=>{response=r})
  if(!response)return new Response(null,{status:202,headers})
  const data=response.result?.structuredContent
+ toolCount(env.DB,ctx,'freight-train',m,response,['btc_compare','btc_history'])
  if(data)count(env,ctx,data.rows?'mcp_history':data.status==='review'?'mcp_review':'mcp_wait')
  return json(response)
 }}

@@ -5,13 +5,15 @@ const url='https://edtool79-collab.github.io/freight-train/lab.html',money=n=>'$
 let he=new URLSearchParams(location.search).get('lang')==='he',live,rows=[],picked,topic='total',busy=false,generation=0,source='',lastSlot=0,loading=false
 const t=(a,b)=>he?b:a,set=(id,s)=>$(id).textContent=s,size=()=>$('qty').valueAsNumber,valid=()=>Number.isInteger(size())&&size()>0&&size()<=200
 const fresh=()=>live?.status==='review'&&live.windowStart===slot()&&live.expiresAt>Date.now()&&live.shares===size()
+let frozen=null,pinned=false,waiting=false
 function draw(){
+ if(frozen)return
  const ok=fresh(),g=c.createLinearGradient(0,0,1200,720)
  g.addColorStop(0,'#12293a');g.addColorStop(.52,'#08101f');g.addColorStop(1,'#281827');c.fillStyle=g;c.fillRect(0,0,1200,720)
  const text=(s,x,y,n,color='#f6f9ff',align='center')=>{c.font='bold '+n+'px Arial';c.fillStyle=color;c.textAlign=align;c.fillText(s,x,y)}
  for(let x=0;x<1200;x+=24)for(let y=0;y<720;y+=24){c.fillStyle='#aecde51b';c.fillRect(x,y,2,2)}
  text('FREIGHT TRAIN   /   BTC 5M',46,61,29,'#ffcb78','left')
- text(ok?new Date(live.observedAt).toISOString().slice(0,19).replace('T',' ')+' UTC':t('NO FRESH QUOTE','אין הצעה עדכנית'),1150,61,25,'#d1ddef','right')
+ text(ok?'AS OF '+new Date(live.observedAt).toISOString().slice(0,19).replace('T',' ')+' UTC':t('NO FRESH QUOTE','אין הצעה עדכנית'),1150,61,25,'#d1ddef','right')
  text(ok?t('Break-even · '+live.shares+' shares','נקודת איזון · '+live.shares+' מניות'):t('Market check','בדיקת שוק'),600,139,43)
  for(const [i,k] of ['Up','Down'].entries()){
  const x=i?887:313,y=385,color=i?'#ff799b':'#54f5c7',s=ok?live.sides[k]:null
@@ -30,24 +32,36 @@ function draw(){
 }
 function answer(){
  const ok=fresh()
- $('save').disabled=$('share').disabled=!ok
+ $('freeze').disabled=$('save').disabled=$('share').disabled=!ok&&!frozen
+ set('freeze',frozen?t('Resume live','חזרה לשידור'):t('Freeze card','הקפאת כרטיס'))
+ const sample=frozen||live
+ const sum=sample?.status==='review'?pct(sample.sides.Up.breakEven+sample.sides.Down.breakEven):'—'
+ set('sumNote',(frozen?t('Frozen at ','הוקפא בשעה ')+clock(frozen.observedAt)+' UTC · ':'')+t('Up + Down ','עלייה + ירידה ')+sum+t(' · Buying both sides can cost over 100% because of the spread, depth and fees. These are break-even rates, not forecasts.',' · המרווח, עומק הספר והעמלות יכולים להעלות את הסכום מעל 100%. אלה שיעורי איזון, לא תחזית.'))
  set('trace',!valid()?t('Enter 1–200 whole shares.','בחרו 1–200 מניות שלמות.'):busy?t('Requesting btc_compare…','בקשת השוואה…'):ok?source+' · '+clock(live.observedAt)+' UTC · '+t('2 books checked','שני ספרים נבדקו'):t('Waiting for two fresh books. Check size, spread and closing time.','ממתינים לשני ספרים עדכניים. בדקו כמות, מרווח וזמן סגירה.'))
+ if(pinned)return
+ if(waiting&&ok){waiting=false;pinned=true}
+ if(topic==='unknown'){waiting=false;pinned=true}
  if(topic==='unknown')return set('answer',t('Try a question about price, fees, spread, depth, cost or break-even.','אפשר לשאול על מחיר, עמלות, מרווח, עומק, עלות או איזון.'))
  if(!ok)return set('answer',t('Estimates pause when a quote is unavailable or expired.','האומדנים מושהים כאשר הצעה חסרה או פגה.'))
  const lines=['Up','Down'].map(k=>{
  const s=live.sides[k]
  return k+'   '+({fees:money(s.venueFee+s.builderFee),price:money(s.avg),depth:s.depth.askShares3.toFixed(1),spread:money(s.ask-s.bid),even:pct(s.breakEven),total:money(s.total)})[topic]
  })
- set('answer',topics()[topic]+' · '+size()+' '+t('shares','מניות')+'\n'+lines.join('\n')+'\n'+clock(live.observedAt)+' UTC')
+ set('answer',topics()[topic]+' · '+size()+' '+t('shares','מניות')+'\n'+lines.join('\n')+'\n'+t('As of ','נכון לשעה ')+clock(live.observedAt)+' UTC')
 }
 const topics=()=>({total:t('Total cost','עלות כוללת'),fees:t('Fees','עמלות'),even:t('Break-even','נקודת איזון'),depth:t('Ask depth · top 3 levels','עומק מכירה · 3 רמות'),spread:t('Spread','מרווח'),price:t('Average price','מחיר ממוצע')})
+function question(){
+ pinned=false;waiting=true
+ document.dispatchEvent(new CustomEvent('ft:question',{detail:topic}))
+ answer()
+}
 function ask(e){
  e.preventDefault()
- const s=$('question').value.toLowerCase()
- topic=Object.entries({even:/break.?even|איזון|win rate/,fees:/fee|עמל/,spread:/spread|מרווח/,depth:/depth|liquid|עומק|נזילות/,price:/price|average|מחיר|ממוצע/,total:/cost|total|cheaper|pay|עלות|עולה|זול/}).find(([,r])=>r.test(s))?.[0]||'unknown'
+ const s=$('question').value.toLowerCase().normalize('NFKC').replace(/[‐‑‒–—−]/g,'-')
+ topic=Object.entries({even:/break[\s-]*even|איזון|win rate/,fees:/fees?|charges?|commissions?|עמל/,spread:/spread|מרווח/,depth:/depth|liquid|עומק|נזילות/,price:/price|average|מחיר|ממוצע/,total:/cost|total|cheaper|pay|עלות|עולה|זול/}).find(([,r])=>r.test(s))?.[0]||'unknown'
  const n=s.match(/(-?\d+(?:\.\d+)?)\s*(?:shares?|מניות)/)
- if(n){$('qty').value=n[1];changeSize()}
- answer()
+ if(n&&+n[1]!==size()){$('qty').value=n[1];changeSize();document.dispatchEvent(new Event('ft:size'))}
+ question()
 }
 async function update(manual=false){
  if(document.hidden||!valid()||busy||loading&&!manual)return
@@ -63,7 +77,7 @@ async function update(manual=false){
  }catch{if(id===generation)live=null}
  finally{if(id===generation){loading=busy=false;draw();answer()}}
 }
-function changeSize(){generation++;loading=busy=false;live=null;draw();answer();replay();update()}
+function changeSize(){frozen=null;generation++;loading=busy=false;live=null;draw();answer();replay();update()}
 const payoff=document.createElement('div')
 payoff.id='payoff'
 $('payout').before(payoff)
@@ -96,25 +110,38 @@ async function loadPast(){
  if(!rows.some(r=>r.start===picked))picked=rows.find(r=>['Up','Down'].includes(r.outcome))?.start
  windows()}catch{}
 }
+function freeze(){
+ if(!frozen&&!fresh())return
+ frozen=frozen?null:live
+ draw();answer()
+}
+$('freeze').onclick=freeze
 async function share(save){
- if(!fresh())return
- const stamp=live.observedAt
+ if(!frozen&&!fresh())return
+ if(!frozen)freeze()
+ const stamp=frozen.observedAt
  const file=new File([await new Promise(resolve=>canvas.toBlob(resolve))],'freight-train-'+stamp+'.png',{type:'image/png'})
- if(!save&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Freight Train BTC 5m',text:url});document.dispatchEvent(new Event('ft:lab_card'));return}catch(e){if(e.name==='AbortError')return}}
+ if(!save&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Freight Train BTC 5m',text:url});return}catch(e){if(e.name==='AbortError')return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();document.dispatchEvent(new Event('ft:lab_card'));setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
+function timer(){
+ const end=slot()+300,n=Math.max(0,end-Math.floor(Date.now()/1000))
+ set('countdown',t('Window closes ','סגירת החלון ')+clock(end*1000)+' UTC  ·  '+Math.floor(n/60)+':'+String(n%60).padStart(2,'0')+t(' remaining',' נותרו'))
+}
+setInterval(timer,1000)
 function language(){
+ timer()
  document.documentElement.lang=he?'he':'en';document.documentElement.dir=he?'rtl':'ltr'
- const labels={lang:['עברית','English'],connect:['Connect MCP ↗','חיבור סוכן ↗'],tag:['01 / BTC 5M · POLYMARKET','01 / ביטקוין · פולימרקט'],title:['Live Agent Lab','מעבדת סוכנים'],qtyLabel:['Shares','מניות'],run:['Run agent','הפעלת סוכן'],save:['Save PNG','שמירת תמונה'],share:['Share card','שיתוף כרטיס'],note:['Estimates include platform fees and the current Builder rate. Run agent sends only share size to MCP. Sharing exports a timestamped snapshot including size.','האומדן כולל עמלת פלטפורמה ותעריף Builder. ההפעלה שולחת ל־MCP רק כמות. הכרטיס כולל שעה וכמות.'],askTag:['02 / ASK THE BOT','02 / שאלו את הבוט'],askTitle:['What would you pay?','כמה זה יעלה?'],privacy:['Local keyword matching. Answers refresh with the market. No price predictions.','זיהוי מילות מפתח מקומי. התשובות מתעדכנות עם השוק. אין תחזיות מחיר.'],replayTag:['03 / STRATEGY REPLAY','03 / שחזור תרחיש'],replayTitle:['Replay a closed window','בחרו חלון שהסתיים'],hint:['Last six windows · UTC. Choose a side and a hypothetical price including fees. Actual outcome, simulated entry. No historical fill is assumed.','ששת החלונות האחרונים לפי UTC. בחרו צד ומחיר מדומה כולל עמלות. התוצאה אמיתית, מחיר הביצוע לא שוחזר.'],priceLabel:['All-in entry','מחיר כולל'],terminal:['Open terminal ↗','פתיחת המסוף ↗'],tools:['Agent setup ↗','חיבור סוכנים ↗']}
+ const labels={lang:['עברית','English'],connect:['Connect MCP ↗','חיבור סוכן ↗'],tag:['01 / BTC 5M · POLYMARKET','01 / ביטקוין · פולימרקט'],title:['Live Agent Lab','מעבדת סוכנים'],qtyLabel:['Shares · live + replay','מניות · חי ושחזור'],run:['Run agent','הפעלת סוכן'],save:['Save PNG','שמירת תמונה'],share:['Share card','שיתוף כרטיס'],note:['Estimates include platform fees and the current Builder rate. Run agent sends only share size to MCP. Sharing exports a timestamped snapshot including size.','האומדן כולל עמלת פלטפורמה ותעריף Builder. ההפעלה שולחת ל־MCP רק כמות. הכרטיס כולל שעה וכמות.'],askTag:['02 / ASK THE BOT','02 / שאלו את הבוט'],askTitle:['What would you pay?','כמה זה יעלה?'],privacy:['Local keyword matching. Submit again for a new snapshot. No price predictions.','זיהוי מילות מפתח מקומי. שלחו שוב לקבלת נתונים חדשים. אין תחזיות מחיר.'],replayTag:['03 / STRATEGY REPLAY','03 / שחזור תרחיש'],replayTitle:['Replay a closed window','בחרו חלון שהסתיים'],hint:['Last six windows · UTC. Choose a side and a hypothetical price including fees. Actual outcome, simulated entry. No historical fill is assumed.','ששת החלונות האחרונים לפי UTC. בחרו צד ומחיר מדומה כולל עמלות. התוצאה אמיתית, מחיר הביצוע לא שוחזר.'],priceLabel:['All-in entry','מחיר כולל'],terminal:['Open terminal ↗','פתיחת המסוף ↗'],tools:['Agent setup ↗','חיבור סוכנים ↗']}
  for(const [id,pair] of Object.entries(labels))set(id,t(...pair))
  $('question').placeholder=t('Fees for 20 shares?','עמלות עבור 20 מניות?')
  $('question').ariaLabel=$('question').placeholder;$('send').ariaLabel=t('Ask','שאלו');$('side').ariaLabel=t('Side','צד')
- $('chips').replaceChildren(...Object.entries(topics()).map(([k,v])=>{const b=document.createElement('button');b.textContent=v;b.onclick=()=>{topic=k;answer()};return b}))
+ $('chips').replaceChildren(...Object.entries(topics()).map(([k,v])=>{const b=document.createElement('button');b.textContent=v;b.onclick=()=>{topic=k;question()};return b}))
  draw();answer();windows()
 }
 $('lang').onclick=()=>{he=!he;language()};$('ask').onsubmit=ask;$('qty').oninput=changeSize;$('price').oninput=$('side').onchange=replay
-$('share').onclick=()=>share(false);$('save').onclick=()=>share(true);$('run').onclick=()=>update(true)
+$('share').onclick=()=>share(false);$('save').onclick=()=>share(true);$('run').onclick=()=>{frozen=null;pinned=false;waiting=false;update(true)}
 language();update();loadPast()
 setInterval(()=>{if(!document.hidden)update()},1800)
-setInterval(()=>{if(!fresh()&&!$('save').disabled){draw();answer()}},300)
+setInterval(()=>{if(!frozen&&!fresh()&&!$('save').disabled){draw();answer()}},300)
 setInterval(()=>{if(slot()!==lastSlot||rows.some(r=>!['Up','Down'].includes(r.outcome)))loadPast()},30000)

@@ -141,9 +141,6 @@ poll(updateSpot,2200)
 poll(async()=>{snap=await market();render()},1150)
 poll(async()=>{rate=(await feeStatus(builderCode)).taker;until=Date.now()+60000;render()},25000)
 
-function currentReferral(){
- $('pmReferral').href='https://polymarket.com/event/btc-updown-5m-'+slot(Date.now())+'?r=Edeb'
-}
-currentReferral();setInterval(currentReferral,1000)
+
 $('outside').rel='sponsored noopener noreferrer'
 $('outside').onclick=e=>{if(windowId!==slot(Date.now())||!$('outside').href.includes('-'+slot(Date.now())+'?')){e.preventDefault();$('outside').closest('dialog')?.close()}}

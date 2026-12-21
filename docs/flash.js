@@ -37,8 +37,7 @@ trigger.onclick=async()=>{
  if(d.error==='wait'){out.textContent=t('No fresh two-sided quote. Try again when the book refreshes.','אין ציטוט עדכני לשני הצדדים. נסו שוב כשהספר יתעדכן.');return}
  if(!r.ok||!d.text||d.windowStart!==Math.floor(Date.now()/300000)*300||shares!==d.shares)throw Error()
  const time=new Date(d.observedAt).toISOString().slice(11,19)
- out.textContent=d.text+'\n\n'+t('AI snapshot · verify the figures above','הסבר מודל לנקודת זמן · בדקו את המספרים למעלה')+' · '+time+' UTC'
- expire=setTimeout(reset,Math.max(0,Math.min(60000,(d.windowStart+300)*1000-Date.now())))
+ out.textContent=d.text+'\n\n'+t('AI snapshot · as of','תשובת המודל נכונה לשעה')+' · '+time+' UTC'
  document.dispatchEvent(new Event('ft:lab_ai'))
  }catch{if(id===revision)out.textContent=t('AI unavailable. Local market metrics still work.','המודל אינו זמין. אפשר להמשיך עם המדדים המקומיים.')}
  finally{trigger.disabled=false;panel.classList.remove('thinking')}
