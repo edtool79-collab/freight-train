@@ -1,13 +1,13 @@
 # Freight Train · BTC 5m
 [עברית](README.he.md)
 
-[Open the mobile terminal](https://edtool79-collab.github.io/freight-train/terminal/) · [Download](https://github.com/edtool79-collab/freight-train/releases/latest)
+[Compare BTC Up and Down](https://edtool79-collab.github.io/freight-train/terminal/) · [Connect your AI agent via MCP](https://edtool79-collab.github.io/freight-train/agents.html) · [Download](https://github.com/edtool79-collab/freight-train/releases/latest)
 
 Select **Check location & Builder fees** to compare the current Taker rate with the 0.1% simulation for one minute. Rotate the 3D depth chart to inspect visible shares at each ask. Heights use a square-root scale. This check contacts Polymarket and detects a browser wallet without asking for an address. Share quotes includes the public asks, timestamp and link. Export the browser journal before closing the tab.
 
-The execution rehearsal uses simulated signatures and responses. Live submission is disabled. The rehearsal can retain pending IDs with an injected store. It has not been verified against real settlements. The optional browser wallet button reads the connected account and Polygon network only. The hosted terminal has no order transport.
+The optional wallet test verifies a message locally. The isolated SDK rehearsal checks Builder attribution against a simulated exchange. Live order submission is disabled.
 
-Local 5-minute market analysis bot and paper terminal for Polymarket Bitcoin Up or Down. Check both order books, compare fee-adjusted break-even prices and replay simulated fills. No wallet signing, automated orders or real Builder revenue.
+Local 5-minute market analysis bot and paper terminal for Polymarket Bitcoin Up or Down. Check both order books, compare fee-adjusted break-even prices and replay simulated fills. No live orders, automated orders or real Builder revenue.
 
 ![Freight Train](docs/terminal.png)
 

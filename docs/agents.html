@@ -4,7 +4,15 @@
 <a href="https://github.com/edtool79-collab/freight-train/releases/latest">Download source ↗</a> · <a href="https://github.com/edtool79-collab/freight-train/releases/download/v0.4.0/freight-train-skill-v0.4.0.zip">Agent Skill ↗</a>
 <h2>Hosted MCP · Streamable HTTP</h2>
 <p>Paste this URL into a remote MCP client. No installation or account required. Aggregate tool counts are recorded, including test calls. Do not send account details.</p>
-<pre>https://freight-train-btc.hirepulse-commerce-sandbox.workers.dev/mcp</pre>
+<pre id="endpoint">https://freight-train-btc.hirepulse-commerce-sandbox.workers.dev/mcp</pre>
+<button data-copy="endpoint">Copy MCP URL · העתק כתובת</button>
+<h2>What would 10 shares actually cost?</h2>
+<p id="firstPrompt">Use Freight Train’s btc_compare with 10 shares. Compare Up and Down for the current BTC 5m window. Show average fill price, fees, break-even and expiry. If the book is stale or thin, explain why to wait. Do not trade.</p>
+<button data-copy="firstPrompt">Copy first prompt</button>
+<details dir="rtl" lang="he"><summary>דוגמה לסוכן בעברית</summary>
+<p id="hePrompt">הפעל את btc_compare של Freight Train עבור 10 מניות בחלון ביטקוין הנוכחי של חמש דקות. השווה עלייה וירידה לפי מחיר מילוי ממוצע, עמלות, נקודת איזון ותוקף. אם הנתונים ישנים או שהעומק חסר, הסבר למה להמתין. אל תבצע עסקה.</p>
+<button data-copy="hePrompt">העתק הנחיה</button></details>
+<script defer src="./copy.js"></script>
 <p dir="rtl" lang="he">הדביקו את הכתובת בלקוח MCP שתומך בחיבור מרוחק. אין צורך בהתקנה. השרת סופר קריאות לפי סוג כלי ותוצאה, בלי לשמור את תוכן הבקשות במסד הנתונים.</p>
 <a href="https://registry.modelcontextprotocol.io/v0.1/servers/io.github.edtool79-collab%2Ffreight-train/versions/latest">Official MCP Registry ↗</a>
 <h2>1 · Run locally</h2><p>Extract the project and open its folder. Use Node 24.18+ with internet access. The first command compares 10 shares. The second adds your own 55% Up assumption.</p>
