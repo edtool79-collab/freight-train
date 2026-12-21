@@ -58,9 +58,35 @@ $('check').onclick=async()=>{
 new MutationObserver(paintRate).observe($('quote'),{childList:true})
 import {verifyTicket} from './proof.mjs'
 const proofButton=node('button',''),proofResult=node('small','')
+import {liveEnabled as ordersOpen} from './builder.mjs'
+const orderButton=node('button','')
+orderButton.id='manualOrder'
+orderButton.disabled=!ordersOpen
+orderButton.type='button'
+function orderLabel(){
+ orderButton.textContent=ordersOpen?(lang?'סקירת רכישה אמיתית':'Review real purchase'):(lang?'מסחר אמיתי כבוי · הדמיה בלבד':'Live orders off · paper only')
+}
+orderLabel()
+$('language').addEventListener('click',orderLabel)
+orderButton.onclick=async()=>{
+ if(!ordersOpen||!connectedProvider||!snapshot()||data.paused)return
+ const revision=connectionRevision,start=snapshot().start,qty=$('qty').valueAsNumber,choice=side
+ orderButton.disabled=true
+ try{
+ const {manualOrder}=await import('./manual.js')
+ const result=await manualOrder({provider:connectedProvider,qty,side:choice,start,lang,
+ changed:()=>revision!==connectionRevision||state().paused||document.hidden||choice!==side||qty!==$('qty').valueAsNumber||snapshot()?.start!==start})
+ const labels={submitted:['Submitted · settlement unconfirmed','נשלח · הסליקה טרם אומתה'],rejected:['Rejected','נדחה'],unknown:['Unknown · do not retry','סטטוס לא ידוע · אין לשלוח שוב']}
+ proofResult.textContent=labels[result.status][lang]+' '+(result.orderId||'')
+ if(result.status!=='rejected')return
+ }catch{
+ proofResult.textContent=lang?'הפעולה נעצרה. בדוק את מצב ההזמנות ב־Polymarket לפני ניסיון נוסף.':'Stopped. Check order status on Polymarket before trying again.'
+ }
+ orderButton.disabled=!ordersOpen
+}
 proofButton.id='proofButton';proofResult.id='proofResult'
 proofResult.setAttribute('role','status')
-$('quote').after(proofButton,proofResult)
+$('quote').after(proofButton,orderButton,proofResult)
 function proofLabel(){
  proofButton.textContent=lang?'בדיקת חתימה בלבד · ללא עסקה':'Test wallet signature · no trade'
  proofResult.textContent=''

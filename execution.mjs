@@ -2,8 +2,7 @@ import {liveEnabled,preview} from './builder.mjs'
 import {cfg,slot,quote,funds} from './engine.mjs'
 import {builderCode} from './routing.mjs'
 
-// Independent of the browser bundle. Never create an account, derive credentials
-// or request access. Only a previously authorized browser signer is in scope.
+// Use existing accounts only. Session credentials stay in SDK memory.
 export async function officialTransport(client){
  if(!liveEnabled)throw Error('live trading disabled')
  const api=await import('@polymarket/client/actions')
@@ -19,6 +18,10 @@ export function restrictedNetwork(network,verify){
   async fetch(input,init){
    const request=new Request(input,init)
    const url=new URL(request.url)
+   // SDK 0.24 falls back to signed GET /auth/derive-api-key on 400.
+   // Reject creation locally, never send it to the exchange.
+   if(request.method==='POST'&&url.href==='https://clob.polymarket.com/auth/api-key')
+    return Response.json({error:'Key creation disabled locally'},{status:400})
    if(!['https://clob.polymarket.com','https://relayer-v2.polymarket.com','https://gamma-api.polymarket.com'].includes(url.origin))throw Error('unexpected host')
    if(request.method!=='GET'){
     if(!armed||request.method!=='POST'||url.href!=='https://clob.polymarket.com/order')throw Error('write blocked')
@@ -113,30 +116,35 @@ export function createRehearsal({read,book,now=Date.now,paused,ledger,confirm,tr
  if(await confirm({start,side,qty,fee,platform:q.fee,bps:approvedBps,request})!==true)throw Error('declined')
  await inspect();check()
  const signed=await transport.sign(request)
- check()
+ if(paused()||start!==slot(now()))throw Error('blocked')
  if(signed.builder!==builderCode||signed.tokenId!==positionID||signed.orderType!=='FOK'||signed.side!=='BUY'||signed.postOnly===true)throw Error('mismatch')
  const units=v=>{if(typeof v!=='string'||!/^[1-9][0-9]{0,20}$/.test(v))throw Error('amount mismatch');return BigInt(v)}
  const spend=units(signed.makerAmount),received=units(signed.takerAmount)
  if(spend>BigInt(Math.round(q.value*1e6))||received<BigInt(qty)*1000000n||spend*1000000n>received*BigInt(Math.round(price*1e6)))throw Error('amount mismatch')
  await inspect()
- check()
  const updated=await book()
  if(updated.start!==start||updated.ids[side]!==positionID||updated.rate!==s.rate||paused())throw Error('market changed')
  const fresh=quote(updated,side,qty,funds(ledger(),now()),now())
  if(fresh.errs.length||fresh.value>q.value||fresh.fills.at(-1)[0]>price||fresh.value+fresh.fee+fresh.value*approvedBps/10000>total+1e-8)throw Error('quote changed')
- record(key,{status:'unknown'})
+ record(key,{status:'unknown',total})
  try{
- const receipt=await transport.send(signed,async()=>{await inspect();check()})
+ const receipt=await transport.send(signed,async()=>{
+ await inspect()
+ const latest=await book()
+ if(latest.start!==start||latest.ids[side]!==positionID||latest.rate!==s.rate||paused()||slot(now())!==start)throw Error('market changed')
+ const final=quote(latest,side,qty,funds(ledger(),now()),now())
+ if(final.errs.length||final.value>q.value||final.fills.at(-1)[0]>price||final.value+final.fee+final.value*approvedBps/10000>total+1e-8)throw Error('quote changed')
+ })
  if(receipt?.ok===false){
  const rejected={status:'rejected',code:receipt.code}
  record(key,rejected);return rejected
  }
  if(receipt?.ok!==true||!receipt.orderId)return {status:'unknown'}
- const entry={status:'submitted',orderId:receipt.orderId}
+ const entry={status:'submitted',orderId:receipt.orderId,total}
  record(key,entry);return entry
  }catch(err){
  const orderId=err?.orderId
- record(key,{status:'unknown',orderId})
+ record(key,{status:'unknown',orderId,total})
  return reconcile(key,orderId)
  }
  }finally{busy=false}

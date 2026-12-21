@@ -8,7 +8,8 @@ test('deny setup, unsolicited writes, redirects and retries',async()=>{
  const post=(url=base+'/order')=>gate.fetch(url,{method:'POST'})
  await assert.rejects(post(),/blocked/)
  await gate.once(async()=>{
-  for(const url of [base+'/auth/api-key','https://relayer-v2.polymarket.com/submit','https://example.org/order'])await assert.rejects(post(url))
+  assert.equal((await post(base+'/auth/api-key')).status,400)
+  for(const url of ['https://relayer-v2.polymarket.com/submit','https://example.org/order'])await assert.rejects(post(url))
   await post()
   await assert.rejects(post(),/blocked/)
  },async()=>{})

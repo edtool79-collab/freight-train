@@ -29,3 +29,20 @@ Run `node download.mjs`, `node resolve.mjs`, then `node backtest.mjs`. Allow 1.5
 ![Historical simulation](docs/lab.png)
 
 6–18 Aug 2026 UTC. At second 240 compare execution cost or select the higher ask. Require both books for 10 shares. Accept only the first snapshot after the delay, within 2.2 seconds of the target, at no higher total. Hold until resolution. No queue, full depth or true settlement delays. Default ignores the daily cap. Limited mode assumes instant settlement. Last 30% is chronological, not independent validation. Neither DeepSeek forecasts nor a private strategy were tested. No live execution, eligibility or wallet integration has been verified.
+
+## Manual order rehearsal / בדיקת מסלול הזמנה ידני
+
+Live execution is disabled. The signature test cannot submit a trade. The manual adapter supports existing Polygon wallets with a previously established API session. It refuses key creation and wallet deployment. The local lock covers one browser profile only. A submitted or uncertain order blocks further orders pending reconciliation. This is unsuitable for production until settlement, cross-device limits and actual attribution are verified.
+
+הביצוע הכספי כבוי. בדיקת החתימה אינה שולחת פקודה. המסלול מיועד לארנק קיים בלבד. נעילה בדפדפן יחיד אינה מגבלה חוצת מכשירים. הזמנה שנשלחה או שמצבה לא ברור חוסמת הזמנות נוספות. נדרש עדיין אימות סליקה, מגבלות בין מכשירים ושיוך בפועל.
+
+Run from the repository root with Chrome installed. The rehearsal reads public market metadata and intercepts all browser traffic. It uses a temporary signer and a simulated exchange.
+
+הפעלה משורש המאגר עם Chrome מותקן. הבדיקה קוראת מידע שוק פומבי, מבודדת את הדפדפן ומשתמשת בארנק זמני ובבורסה מדומה.
+
+~~~sh
+npm install --prefix .local/latest --ignore-scripts @polymarket/client@0.24.0 viem@2.58.14 esbuild@0.28.2 playwright-core@1.66.1
+node sdk-rehearsal.mjs
+node bundle-manual.mjs
+node build-web.mjs
+~~~
