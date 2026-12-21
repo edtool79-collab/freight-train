@@ -361,6 +361,7 @@ if(requested&&Number(requested[1])===slot()&&Number(requested[3])>=1&&Number(req
 }
 let connectedProvider=null,connectionRevision=0
 function detach(){
+ document.getElementById('proofResult')?.replaceChildren()
  connectionRevision++
  for(const event of ['accountsChanged','chainChanged','disconnect'])connectedProvider?.removeListener?.(event,detach)
  connectedProvider=null
@@ -407,6 +408,29 @@ $('check').onclick=async()=>{
  finally{$('check').disabled=false;paintRate()}
 }
 new MutationObserver(paintRate).observe($('quote'),{childList:true})
+import {verifyTicket} from './proof.mjs'
+const proofButton=node('button',''),proofResult=node('small','')
+proofButton.id='proofButton';proofResult.id='proofResult'
+proofResult.setAttribute('role','status')
+$('quote').after(proofButton,proofResult)
+function proofLabel(){
+ proofButton.textContent=lang?'בדיקת חתימה בלבד · ללא עסקה':'Test wallet signature · no trade'
+ proofResult.textContent=''
+}
+proofLabel()
+$('language').addEventListener('click',proofLabel)
+proofButton.onclick=async()=>{
+ if(!connectedProvider)return proofResult.textContent=lang?'חבר ארנק Polygon תחילה':'Connect a Polygon wallet first'
+ proofButton.disabled=true
+ const revision=connectionRevision
+ proofResult.textContent=lang?'בודק נתונים…':'Checking market…'
+ try{
+ const result=await verifyTicket({provider:connectedProvider,state,side,qty:$('qty').valueAsNumber,lang,changed:()=>revision!==connectionRevision||document.hidden})
+ proofResult.textContent=result
+ }catch{
+ proofResult.textContent=lang?'הבדיקה לא הושלמה. בדוק רשת, זכאות, כמות וטריות הנתונים. לא נשלחה פקודה.':'Verification incomplete. Check network, eligibility, size and quote freshness. No order sent.'
+ }finally{proofButton.disabled=false}
+}
 $('language').addEventListener('click',()=>{checked=null;paintRate()})
 $('share').onclick=async()=>{
  const s=snapshot(),n=now()

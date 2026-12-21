@@ -1,6 +1,8 @@
 import fs from 'node:fs'
 const out='docs/terminal/'
 fs.mkdirSync(out,{recursive:true})
+
+fs.copyFileSync('proof.mjs',out+'proof.mjs')
 fs.copyFileSync('agent.mjs',out+'agent.mjs')
 for(const file of ['protocol.mjs','agent-cli.mjs','agent.mjs','market.mjs','engine.mjs','routing.mjs','builder.mjs'])fs.copyFileSync(file,'skills/freight-train/scripts/'+file)
 const read=f=>fs.readFileSync(f,'utf8')
