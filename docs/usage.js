@@ -78,3 +78,12 @@ document.addEventListener('ft:question',e=>metric('ask_bot_question',e.detail))
 document.addEventListener('ft:lab_card',()=>metric('share_card_download'))
 
 document.addEventListener('ft:size',()=>metric('shares_changed'))
+
+if(src!=='direct'){
+ for(const link of document.querySelectorAll('a[href]')){
+  const u=new URL(link.href)
+  if(u.origin===location.origin&&u.pathname.startsWith('/freight-train/')&&(/\/$|\.html$/.test(u.pathname))&&!u.searchParams.has('src')&&!link.getAttribute('href').startsWith('#')){
+   u.searchParams.set('src',src);link.href=u.href
+  }
+ }
+}

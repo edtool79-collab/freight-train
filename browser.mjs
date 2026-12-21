@@ -66,5 +66,5 @@ export async function readiness(){
  const geo=await get('https://polymarket.com/api/geoblock')
  checkRegion(geo)
  const fees=await feeStatus(builderCode)
- return {wallet:typeof window.ethereum?.request==='function',taker:fees.taker,maker:fees.maker}
+ return {taker:fees.taker,maker:fees.maker}
 }
