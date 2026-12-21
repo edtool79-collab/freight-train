@@ -100,8 +100,8 @@ async function share(save){
  if(!fresh())return
  const stamp=live.observedAt
  const file=new File([await new Promise(resolve=>canvas.toBlob(resolve))],'freight-train-'+stamp+'.png',{type:'image/png'})
- if(!save&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Freight Train BTC 5m',text:url});return}catch(e){if(e.name==='AbortError')return}}
- const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+ if(!save&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Freight Train BTC 5m',text:url});document.dispatchEvent(new Event('ft:lab_card'));return}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();document.dispatchEvent(new Event('ft:lab_card'));setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 function language(){
  document.documentElement.lang=he?'he':'en';document.documentElement.dir=he?'rtl':'ltr'

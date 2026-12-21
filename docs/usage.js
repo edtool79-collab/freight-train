@@ -40,3 +40,6 @@ for(const event of ['paper_fill','wallet_view'])document.addEventListener('ft:'+
 visit()
 document.addEventListener('click',e=>{if(e.target.closest('#dualConfig'))track('config_click')})
 document.addEventListener('click',e=>{if(e.target.closest('#pmReferral,#market,#outside,#tradeExternal'))track('referral_click')})
+for(const event of ['lab_ai','lab_card'])document.addEventListener('ft:'+event,()=>track(event))
+document.getElementById('run')?.addEventListener('click',()=>track('lab_run'))
+document.getElementById('windows')?.addEventListener('click',e=>{if(e.target.closest('button'))track('lab_replay')})

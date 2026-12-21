@@ -1,6 +1,7 @@
 import {dispatch} from './protocol.mjs'
+import {explain} from './flash.mjs'
 const origin='https://edtool79-collab.github.io'
-const allowed=['visit','return','review','wallet_view','terminal','paper_fill','agent_review','guide','source_x','source_reddit','source_discord','source_gateway','source_github','config_click','referral_click']
+const allowed=['visit','return','review','wallet_view','terminal','paper_fill','agent_review','guide','source_x','source_reddit','source_discord','source_gateway','source_github','config_click','referral_click','lab_run','lab_replay','lab_card','lab_ai']
 function count(env,ctx,event){
  ctx.waitUntil(env.DB.prepare("INSERT INTO totals(day,event,n) VALUES(date('now'),?,1) ON CONFLICT(day,event) DO UPDATE SET n=n+1").bind(event).run().catch(()=>{}))
 }
@@ -15,7 +16,7 @@ export default {async fetch(req,env,ctx){
  if(o&&o!==origin&&o!==u.origin)return json({error:'origin'},403)
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers})
  if(u.pathname==='/'&&req.method==='GET')return json({name:'Freight Train',version:'0.4.0',endpoint:u.origin+'/mcp',documentation:origin+'/freight-train/agents.html',execution:false})
- if(!['/mcp','/events'].includes(u.pathname))return json({error:'not found'},404)
+ if(!['/mcp','/events','/explain'].includes(u.pathname))return json({error:'not found'},404)
  if(req.method!=='POST')return new Response(null,{status:405,headers:{...headers,Allow:'POST, OPTIONS'}})
  if(!req.headers.get('content-type')?.toLowerCase().startsWith('application/json'))return json({error:'json required'},415)
  const len=Number(req.headers.get('content-length'))
@@ -27,6 +28,11 @@ export default {async fetch(req,env,ctx){
  for await(const chunk of req.body){body+=decoder.decode(chunk,{stream:true});if(body.length>16384)return json({error:'too large'},413)}
  m=JSON.parse(body+decoder.decode())
  }catch{return json({jsonrpc:'2.0',error:{code:-32700,message:'Parse error'},id:null},400)}
+ if(u.pathname==='/explain'){
+ if(o!==origin)return json({error:'origin'},403)
+ const result=await explain(m,{token:env.OLLAMA_API_KEY})
+ return json(result.data,result.status)
+ }
  if(u.pathname==='/events'){
  if(o!==origin||!allowed.includes(m?.event)||m.consent!==true||Object.keys(m).length!==2)return json({error:'invalid'},400)
  count(env,ctx,m.event)
