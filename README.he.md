@@ -1,7 +1,7 @@
 # Freight Train · בוט ביטקוין ל־5 דקות בפולימרקט
 [English](README.md)
 
-[השוואת עלייה וירידה](https://edtool79-collab.github.io/freight-train/terminal/) · [חיבור סוכן דרך MCP](https://edtool79-collab.github.io/freight-train/agents.html?src=github) · [הורדה](https://github.com/edtool79-collab/freight-train/releases/latest)
+[מעבדת הסוכנים](https://edtool79-collab.github.io/freight-train/lab.html?src=github) · [השוואת עלייה וירידה](https://edtool79-collab.github.io/freight-train/terminal/) · [חיבור סוכן דרך MCP](https://edtool79-collab.github.io/freight-train/agents.html?src=github) · [הורדה](https://github.com/edtool79-collab/freight-train/releases/latest)
 
 כמה באמת יעלו 10 מניות? הבוט משווה עלייה וירידה לפי עומק הספר, עמלות ונקודת האיזון של כל צד.
 

@@ -1,7 +1,7 @@
 # Freight Train · Polymarket Bitcoin 5-Minute Bot
 [עברית](README.he.md)
 
-[Compare BTC Up and Down](https://edtool79-collab.github.io/freight-train/terminal/) · [Connect your AI agent via MCP](https://edtool79-collab.github.io/freight-train/agents.html?src=github) · [Download](https://github.com/edtool79-collab/freight-train/releases/latest)
+[Try Agent Lab](https://edtool79-collab.github.io/freight-train/lab.html?src=github) · [Compare BTC Up and Down](https://edtool79-collab.github.io/freight-train/terminal/) · [Connect your AI agent via MCP](https://edtool79-collab.github.io/freight-train/agents.html?src=github) · [Download](https://github.com/edtool79-collab/freight-train/releases/latest)
 
 **What will 10 shares actually cost?** Freight Train checks both sides of the current BTC five-minute market, walks the order book and calculates your break-even after fees.
 

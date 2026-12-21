@@ -9,8 +9,8 @@ function track(event){
 function visit(){
  if(!enabled)return
  if(location.pathname.includes('/terminal/'))return track('terminal')
- if(location.pathname.endsWith('agents.html')){
-  track('guide')
+ if(location.pathname.endsWith('agents.html')||location.pathname.endsWith('lab.html')){
+  track(location.pathname.endsWith('lab.html')?'visit':'guide')
   const src=new URLSearchParams(location.search).get('src')
   if(['x','reddit','discord','gateway','github'].includes(src))track('source_'+src)
   return

@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Agent Lab · Freight Train BTC 5m</title><link rel="icon" href="terminal/icon.svg"><link rel="stylesheet" href="lab.css"><meta property="og:image" content="https://edtool79-collab.github.io/freight-train/terminal.png"></head>
+<body><header><a href="./"><img src="terminal/icon.svg" width="30" alt=""> Freight Train</a><a id="connect" href="agents.html">Connect MCP ↗</a><button id="lang">עברית</button></header>
+<main><div class="top"><div><small id="tag"></small><h1 id="title"></h1></div><label><span id="qtyLabel"></span> <input type="number" id="qty" min="1" max="200" value="10"></label></div>
+<div class="grid"><section class="visual"><canvas id="card" dir="ltr" width="1200" height="720" role="img" aria-label="BTC 5m comparison"></canvas>
+<div class="bar"><button id="run" class="gold"></button><button id="share"></button><button id="save">PNG ↓</button></div>
+<p id="trace" role="status"></p><small id="note"></small></section>
+<section><small id="askTag"></small><h2 id="askTitle"></h2><form id="ask"><input id="question" maxlength="160" required><button class="gold" id="send">↗</button></form><div id="chips"></div><div id="answer" role="status"></div><p id="privacy"></p></section></div>
+<section class="replay"><small id="replayTag"></small><h2 id="replayTitle"></h2><p id="hint"></p><div id="windows"></div>
+<div class="bar"><select id="side"><option>Up</option><option>Down</option></select><label for="price" id="priceLabel"></label><input id="price" type="range" min="1" max="99" value="50"><bdi id="cents"></bdi></div><div id="payout"></div></section>
+<footer><a href="./terminal/" id="terminal"></a><a href="agents.html" id="tools"></a></footer></main>
+<script type="module" src="lab.js"></script><script type="module" src="usage.js"></script></body></html>
