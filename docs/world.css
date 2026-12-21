@@ -5,3 +5,17 @@
 @media(max-width:650px){#marketView,#pulse{padding:10px;margin:10px 0}.spotline,#last,.meter small,#marketView small{font-size:11px}#last{gap:3px}#delta{max-width:110px}}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.world{transition:none}.world:hover{transform:none}}
+
+.desk{width:min(1100px,93%);padding-top:6px}
+.intro{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:32px;text-align:start;margin:8px 0 22px}
+.eyebrow{font:700 12px monospace;letter-spacing:.13em;color:#ffbe60}
+.pitch h1{font-size:clamp(32px,3.8vw,54px);margin:12px 0;max-width:none}
+.pitch p{color:#bdcadb;line-height:1.55;margin:0 0 18px;max-width:49ch}
+.launch{display:flex;gap:16px;align-items:center;font-size:14px;font-weight:650}
+.launch a:first-child{padding:11px 15px;background:#ffbd62;color:#191308;border-radius:9px}
+.windowBox{min-width:0;text-align:center}.windowBox #marketView{margin:9px 0 0;width:100%}
+.windowBox #time{font-size:18px;color:white;font-variant-numeric:tabular-nums}
+.desk #worlds{margin-top:14px}
+.desk .world video{height:clamp(150px,15vw,195px);object-position:center 47%}
+.desk .copy{margin-top:0}
+@media(max-width:800px){.intro{grid-template-columns:100%;gap:16px;margin-bottom:12px}.pitch p{font-size:14px;margin-bottom:11px}.launch{font-size:13px}.desk .world video{height:clamp(85px,27vw,150px)}.pitch h1{margin:6px 0}.intro .ticker{justify-content:space-between}.windowBox #path{height:48px}.desk .name{font-size:22px}}

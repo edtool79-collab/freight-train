@@ -1,13 +1,13 @@
-# Freight Train · BTC 5m
+# Freight Train · Polymarket Bitcoin 5-Minute Bot
 [עברית](README.he.md)
 
 [Compare BTC Up and Down](https://edtool79-collab.github.io/freight-train/terminal/) · [Connect your AI agent via MCP](https://edtool79-collab.github.io/freight-train/agents.html?src=github) · [Download](https://github.com/edtool79-collab/freight-train/releases/latest)
 
-Select **Check location & Builder fees** to compare the current Taker rate with the 0.1% simulation for one minute. Rotate the 3D depth chart to inspect visible shares at each ask. Heights use a square-root scale. This check contacts Polymarket and detects a browser wallet without asking for an address. Share quotes includes the public asks, timestamp and link. Export the browser journal before closing the tab.
+**What will 10 shares actually cost?** Freight Train checks both sides of the current BTC five-minute market, walks the order book and calculates your break-even after fees.
 
-The optional wallet test verifies a message locally. The isolated SDK rehearsal checks Builder attribution against a simulated exchange. Live order submission is disabled.
+**Try it with your agent** — “Run `btc_compare` for 10 shares. Show average fill price, fees and expiry for Up and Down. Then use `btc_history` to show the last six outcomes.”
 
-Local 5-minute market analysis bot and paper terminal for Polymarket Bitcoin Up or Down. Check both order books, compare fee-adjusted break-even prices and replay simulated fills. No live orders, automated orders or real Builder revenue.
+Practice with live market data in the simulator. You place any real trade separately on Polymarket. We may earn rewards from referral links.
 
 ![Freight Train](docs/terminal.png)
 
@@ -19,7 +19,7 @@ The blue comparison shows lower fees plus depth cost. Green in scenario mode dep
 Coinbase is indicative. Wait for Polymarket resolution. Simulated purchases require a fresh full fill after at least 850 ms, within the approved total. Venue fee per level is shares × rate × price × (1 − price), plus a hypothetical 0.1% Builder charge on notional. Limits are 200 shares, 100 pUSD per order and a 100 pUSD daily risk budget. A position can lose its entire cost.
 
 ## Agent skill
-Hosted MCP over Streamable HTTP is available at `https://freight-train-btc.hirepulse-commerce-sandbox.workers.dev/mcp`. This read-only endpoint records aggregate counts by day and tool outcome. Browser analytics are optional. No account is needed.
+Hosted MCP over Streamable HTTP is available at `https://freight-train-btc.hirepulse-commerce-sandbox.workers.dev/mcp`. This market analysis endpoint records aggregate counts by day and tool outcome. Browser analytics are optional. No account is needed.
 [Agent guide](https://edtool79-collab.github.io/freight-train/agents.html?src=github) · Run `node agent-cli.mjs --mcp` for local stdio or `node agent-cli.mjs 10` for a JSON estimate. The browser shows recent official outcomes and Coinbase reference prices. Displayed depth is not trading volume.
 [Freight Train](skills/freight-train/SKILL.md) reads the public book without a wallet or local server. From a clone, run `node skills/freight-train/scripts/book.mjs` for JSON.
 
