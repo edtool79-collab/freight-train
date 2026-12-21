@@ -33,8 +33,8 @@ export default {async fetch(req,env,ctx){
  if(env.POSTHOG_PUBLIC_PROJECT_TOKEN)ctx.waitUntil(fetch('https://us.i.posthog.com/i/v0/e/',{
  method:'POST',headers:{'Content-Type':'application/json'},
  body:JSON.stringify({api_key:env.POSTHOG_PUBLIC_PROJECT_TOKEN.trim(),event:'ft_'+m.event,
- properties:{distinct_id:crypto.randomUUID(),$process_person_profile:false,$geoip_disable:true,source:'freight-train'}})
- }).catch(()=>{}))
+ distinct_id:crypto.randomUUID(),properties:{$process_person_profile:false,$geoip_disable:true,source:'freight-train'}})
+ }).then(r=>count(env,ctx,'delivery_'+r.status)).catch(()=>count(env,ctx,'delivery_error')))
  return new Response(null,{status:204,headers})
  }
  if(!m||typeof m!=='object'||Array.isArray(m))return json({jsonrpc:'2.0',id:null,error:{code:-32600,message:'Invalid request'}},400)
