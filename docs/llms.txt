@@ -3,4 +3,6 @@ Read-only Polymarket BTC five-minute market analysis. No custody, signing or aut
 - [Agent installation and MCP](https://edtool79-collab.github.io/freight-train/agents.html)
 - [Skill](https://github.com/edtool79-collab/freight-train/tree/main/skills/freight-train)
 - [Human review](https://edtool79-collab.github.io/freight-train/)
-Recheck expiresAt in milliseconds and windowStart in seconds. Do not submit orders. No hosted MCP endpoint.
+Recheck expiresAt in milliseconds and windowStart in seconds. Do not submit orders.
+Hosted MCP (Streamable HTTP POST): https://freight-train-btc.hirepulse-commerce-sandbox.workers.dev/mcp
+Tools: btc_compare and btc_history. No account or credentials required.

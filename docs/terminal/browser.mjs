@@ -58,7 +58,7 @@ export async function action(path,a){
  const actual=authorize(fresh,a,rows)
  if(actual.time<=at||actual.time<=expected.time)throw Error('oldBook')
  const row={id:a.key,start:a.start,side:a.side,qty:a.qty,expected,actual,ms:Date.now()-at,total:actual.total,at:Date.now(),net:null,winner:null}
- persist([row,...rows]);receive(fresh)
+ persist([row,...rows]);receive(fresh);document.dispatchEvent(new Event('ft:paper_fill'))
  return row
  }finally{busy=false}
 }

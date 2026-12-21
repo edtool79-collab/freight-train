@@ -1,6 +1,6 @@
 {
   "name": "freight-train-btc",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "Bitcoin 5-minute Polymarket analysis bot with live depth, fee simulation and historical replay.",
   "license": "MIT",
@@ -18,10 +18,11 @@
   ],
   "bin": {
     "freight-train-btc": "cli.mjs",
-    "freight-train-agent":"agent-cli.mjs"
+    "freight-train-agent": "agent-cli.mjs"
   },
   "files": [
-    "agent.mjs","agent-cli.mjs",
+    "agent.mjs",
+    "agent-cli.mjs",
     "cli.mjs",
     "builder.mjs",
     "docs/terminal.png",
@@ -48,7 +49,8 @@
     "execution.mjs",
     "routing.mjs",
     "skills",
-    "liquidity.mjs"
+    "liquidity.mjs",
+    "protocol.mjs"
   ],
   "scripts": {
     "start": "node server.mjs",

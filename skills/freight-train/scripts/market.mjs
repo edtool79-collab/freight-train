@@ -1,7 +1,7 @@
 import {slot,normalize,result} from './engine.mjs'
 const gamma='https://gamma-api.polymarket.com/events/slug/btc-updown-5m-',coin='https://api.exchange.coinbase.com/products/BTC-USD/'
 export async function get(url,ms=4900){
- const r=await fetch(url,{signal:AbortSignal.timeout(ms),cache:'no-store',redirect:'error',headers:{accept:'application/json'}})
+ const r=await fetch(url,{signal:AbortSignal.timeout(ms),cache:'no-store',redirect:'manual',headers:{accept:'application/json'}})
  if(!r.ok)throw Error('offline')
  return r.json()
 }

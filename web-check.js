@@ -25,7 +25,7 @@ $('connect').onclick=async()=>{
  if(!/^0x[a-f0-9]{40}$/i.test(accounts?.[0]))throw Error()
  if(Number(await provider.request({method:'eth_chainId'}))!==137)return text('status',t('polygon'))
  if(rev!==connectionRevision)return
- connectedProvider=provider
+ connectedProvider=provider;document.dispatchEvent(new Event('ft:wallet_view'))
  for(const event of ['accountsChanged','chainChanged','disconnect'])provider.on?.(event,detach)
  text('connect',t('disconnect'));text('status',t('connected')+' · '+accounts[0].slice(0,6)+'…'+accounts[0].slice(-4))
  }catch{detach();text('status',t('walletError'))}

@@ -19,6 +19,7 @@ The blue comparison shows lower fees plus depth cost. Green in scenario mode dep
 Coinbase is indicative. Wait for Polymarket resolution. Simulated purchases require a fresh full fill after at least 850 ms, within the approved total. Venue fee per level is shares × rate × price × (1 − price), plus a hypothetical 0.1% Builder charge on notional. Limits are 200 shares, 100 pUSD per order and a 100 pUSD daily risk budget. A position can lose its entire cost.
 
 ## Agent skill
+Hosted MCP over Streamable HTTP is available at `https://freight-train-btc.hirepulse-commerce-sandbox.workers.dev/mcp`. This read-only endpoint records aggregate counts by day and tool outcome. Browser analytics are optional. No account is needed.
 [Agent guide](https://edtool79-collab.github.io/freight-train/agents.html) · Run `node agent-cli.mjs --mcp` for local stdio or `node agent-cli.mjs 10` for a JSON estimate. The browser shows recent official outcomes and Coinbase reference prices. Displayed depth is not trading volume.
 [Freight Train](skills/freight-train/SKILL.md) reads the public book without a wallet or local server. From a clone, run `node skills/freight-train/scripts/book.mjs` for JSON.
 

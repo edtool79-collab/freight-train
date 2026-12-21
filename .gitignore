@@ -12,3 +12,8 @@ node_modules/
 playwright-report/
 test-results/
 .freight-train/
+.wrangler/
+CONTINUE.he.md
+
+owner.mjs
+Open-Freight-Train.cmd

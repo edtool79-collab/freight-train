@@ -84,7 +84,16 @@ export function createRehearsal({read,book,now=Date.now,paused,ledger,confirm,tr
  await inspect();check()
  const signed=await transport.sign(request)
  check()
- if(signed.builder!==builderCode||signed.tokenId!==positionID||signed.orderType!=='FOK'||signed.side!=='BUY')throw Error('mismatch')
+ if(signed.builder!==builderCode||signed.tokenId!==positionID||signed.orderType!=='FOK'||signed.side!=='BUY'||signed.postOnly===true)throw Error('mismatch')
+ const units=v=>{if(typeof v!=='string'||!/^[1-9][0-9]{0,20}$/.test(v))throw Error('amount mismatch');return BigInt(v)}
+ const spend=units(signed.makerAmount),received=units(signed.takerAmount)
+ if(spend>BigInt(Math.round(q.value*1e6))||received<BigInt(qty)*1000000n||spend*1000000n>received*BigInt(Math.round(price*1e6)))throw Error('amount mismatch')
+ await inspect()
+ check()
+ const updated=await book()
+ if(updated.start!==start||updated.ids[side]!==positionID||updated.rate!==s.rate||paused())throw Error('market changed')
+ const fresh=quote(updated,side,qty,funds(ledger(),now()),now())
+ if(fresh.errs.length||fresh.value>q.value||fresh.fills.at(-1)[0]>price||fresh.value+fresh.fee+fresh.value*approvedBps/10000>total+1e-8)throw Error('quote changed')
  record(key,{status:'unknown'})
  try{
  const receipt=await transport.send(signed)
