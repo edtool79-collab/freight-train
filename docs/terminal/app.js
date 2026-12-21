@@ -4,7 +4,7 @@ import {liquidityMap} from './liquidity.mjs'
 const prefs={getItem(k){try{return window.localStorage.getItem(k)}catch{return null}},setItem(k,v){try{window.localStorage.setItem(k,v)}catch{}}}
 import {cfg,quote,slot,funds,compare,byBudget} from './engine.mjs'
 const $=s=>document.getElementById(s),all=s=>[...document.querySelectorAll(s)]
-let lang=prefs.getItem('lang')==='he'?1:0,side='Up',period=30,tab='desk',data={rows:[]},sync=0,stamp=0,draft=null,inflight=false,mouse=null,lookup=null,lastRows='',message='',lastWindow=null
+let lang=new URLSearchParams(location.search).get('lang')==='he'?1:0,side='Up',period=30,tab='desk',data={rows:[]},sync=0,stamp=0,draft=null,inflight=false,mouse=null,lookup=null,lastRows='',message='',lastWindow=null
 const t=k=>words[k]?.[lang]||words.invalid[lang],now=()=>sync+performance.now()-stamp
 const fmt=(v,d=2)=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—'
 const money=v=>Number.isFinite(v)?(v<0?'−':'')+'$'+fmt(Math.abs(v),Math.abs(v)<1&&v!==0?4:2):'—'
@@ -190,7 +190,7 @@ function render(){
  text('halt',data.paused?t('resume'):t('halt'));$('halt').disabled=!sync
  const start=slot(n)
  text('range',sync?time(start*1000)+' – '+time((start+300)*1000)+' UTC':'—')
- $('market').href='https://polymarket.com/event/btc-updown-5m-'+start
+ $('market').href='https://polymarket.com/event/btc-updown-5m-'+slot(Date.now())+'?r=Edeb'
  const tick=data.spot,spotFresh=tick&&n-tick.time<10000&&tick.time<=n+1500
  text('spot',money(spotFresh?tick.value:null));text('feed',spotFresh?time(tick.time,true)+' UTC':t('unavailable'))
  text('target',money(s?.target));text('source',s?.source?t(s.source):t('officialPending'))
@@ -470,3 +470,15 @@ $('share').onclick=async()=>{
  else{await navigator.clipboard.writeText(msg+'\n'+url);text('share',t('copied'));setTimeout(()=>text('share',t('share')),2500)}
  }catch(e){if(e.name!=='AbortError'&&!$('modal').open)showModal(t('share'),[node('p',msg),node('p',url)])}
 }
+
+const external=document.createElement('a'),rewardNote=node('small','')
+external.id='tradeExternal';external.target='_blank';external.rel='sponsored noopener noreferrer'
+external.style.cssText='display:block;text-align:center;background:#a7f3d0;color:#09211b;padding:12px;border-radius:8px;font-weight:700;margin:10px 0'
+orderButton.after(external,rewardNote)
+function updateExternal(){
+ external.href='https://polymarket.com/event/btc-updown-5m-'+slot(Date.now())+'?r=Edeb'
+ external.textContent=lang?'למסחר בפולימרקט ↗':'Trade on Polymarket ↗'
+ rewardNote.textContent=lang?'קישור שותפים. ייתכן שנקבל תגמול. בחרו צד ואשרו באתר החיצוני.':'Referral link · We may earn rewards. Choose a side and confirm on Polymarket.'
+}
+updateExternal();setInterval(updateExternal,1000)
+$('language').addEventListener('click',updateExternal)

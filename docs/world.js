@@ -4,7 +4,7 @@ import {quote,cfg,slot} from './terminal/engine.mjs'
 import {builderCode} from './terminal/routing.mjs'
 import {feeStatus,preview} from './terminal/builder.mjs'
 const $=id=>document.getElementById(id),names=['Up','Down'],tr=(a,b)=>he?b:a
-let he=navigator.language.startsWith('he'),snap=null,rate=null,until=0,windowId=slot(),chosen=null,paused=matchMedia('(prefers-reduced-motion: reduce)').matches
+let he=new URLSearchParams(location.search).get('lang')==='he',snap=null,rate=null,until=0,windowId=slot(),chosen=null,paused=matchMedia('(prefers-reduced-motion: reduce)').matches
 const put=(id,v)=>{if($(id).textContent!==v)$(id).textContent=v}
 const usd=x=>'$'+x.toFixed(4),cents=x=>+(100*x).toFixed(3)+'¢',utc=s=>new Date(s*1000).toISOString().slice(11,16)
 function pair(k,v){const row=document.createElement('div'),a=document.createElement('span'),b=document.createElement('bdi');row.className='row';a.textContent=k;b.textContent=v;row.append(a,b);return row}
@@ -78,9 +78,9 @@ async function review(i){
  put('notice',q?tr('Checking eligibility and current fees…','בודקים מיקום ועמלות…'):tr('No executable quote. Check the order book.','אין הצעת מחיר זמינה. בדקו את ספר הפקודות.'))
  $('inside').hidden=false;$('inside').href='./terminal/#'+start+'-'+k+'-'+(q?.qty||10)
  put('inside',tr('Open paper ticket','פתיחת הדמיה במסוף'))
- $('outside').href='https://polymarket.com/event/btc-updown-5m-'+start
- put('outside',tr('View event on Polymarket ↗','צפייה בשוק בפולימרקט ↗'))
- put('handoff',tr('External trades do not use this Builder code. No selection is sent.','מסחר באתר החיצוני אינו משויך לקוד הזה. הבחירה לא תישלח.'))
+ $('outside').href='https://polymarket.com/event/btc-updown-5m-'+slot(Date.now())+'?r=Edeb'
+ put('outside',tr('Trade on Polymarket ↗','למסחר בפולימרקט ↗'))
+ put('handoff',tr('Referral link · We may earn rewards. Choose your side and confirm on Polymarket. No Builder fee here.','קישור שותפים שעשוי לזכות אותנו בתגמול. בחרו צד ואשרו בפולימרקט. ללא עמלת Builder כאן.'))
  $('review').showModal()
  if(!q)return
  try{
@@ -140,3 +140,10 @@ lang();route();setInterval(()=>{render();route();if(handoff&&+handoff[1]!==slot(
 poll(updateSpot,2200)
 poll(async()=>{snap=await market();render()},1150)
 poll(async()=>{rate=(await feeStatus(builderCode)).taker;until=Date.now()+60000;render()},25000)
+
+function currentReferral(){
+ $('pmReferral').href='https://polymarket.com/event/btc-updown-5m-'+slot(Date.now())+'?r=Edeb'
+}
+currentReferral();setInterval(currentReferral,1000)
+$('outside').rel='sponsored noopener noreferrer'
+$('outside').onclick=e=>{if(windowId!==slot(Date.now())||!$('outside').href.includes('-'+slot(Date.now())+'?')){e.preventDefault();$('outside').closest('dialog')?.close()}}

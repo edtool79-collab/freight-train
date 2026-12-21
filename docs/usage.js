@@ -39,4 +39,4 @@ document.addEventListener('click',e=>{if(e.target.closest('#worlds .world'))trac
 for(const event of ['paper_fill','wallet_view'])document.addEventListener('ft:'+event,()=>track(event))
 visit()
 document.addEventListener('click',e=>{if(e.target.closest('#dualConfig'))track('config_click')})
-document.addEventListener('click',e=>{if(e.target.closest('#pmReferral'))track('referral_click')})
+document.addEventListener('click',e=>{if(e.target.closest('#pmReferral,#market,#outside,#tradeExternal'))track('referral_click')})

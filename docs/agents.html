@@ -5,23 +5,21 @@
 <h2>Hosted MCP · Streamable HTTP</h2>
 <p>Paste this URL into a remote MCP client. No installation or account required. Aggregate tool counts are recorded, including test calls. Do not send account details.</p>
 <pre id="endpoint">https://freight-train-btc.hirepulse-commerce-sandbox.workers.dev/mcp</pre>
-<button data-copy="endpoint">Copy MCP URL · העתק כתובת</button>
+<button data-copy="endpoint">Copy MCP URL</button>
 <h2>What would 10 shares actually cost?</h2>
 <p id="firstPrompt">Use Freight Train’s btc_compare with 10 shares. Compare Up and Down for the current BTC 5m window. Show average fill price, fees, break-even and expiry. If the book is stale or thin, explain why to wait. Do not trade.</p>
 <button data-copy="firstPrompt">Copy first prompt</button>
-<details dir="rtl" lang="he"><summary>דוגמה לסוכן בעברית</summary>
-<p id="hePrompt">הפעל את btc_compare של Freight Train עבור 10 מניות בחלון ביטקוין הנוכחי של חמש דקות. השווה עלייה וירידה לפי מחיר מילוי ממוצע, עמלות, נקודת איזון ותוקף. אם הנתונים ישנים או שהעומק חסר, הסבר למה להמתין. אל תבצע עסקה.</p>
-<button data-copy="hePrompt">העתק הנחיה</button></details>
+
 <script defer src="./copy.js"></script>
 <h2>One setup for two MCP servers</h2>
 <p>Use Freight Train for BTC five-minute windows and Filltrace for market rules and execution costs across Polymarket. Both servers are read-only. Requests go to the selected server. Keep wallet data and secrets out of prompts.</p>
 <a id="dualConfig" href="./mcp-servers.json" download>Download MCP configuration (JSON) ↓</a>
 <p>For clients supporting mcpServers with HTTP transport. Review and merge the entries into your existing configuration. Never replace the whole file.</p>
-<p lang="he" dir="rtl">קובץ החיבור משלב את Freight Train לחלונות ביטקוין של חמש דקות ואת Filltrace לבדיקת כללי שוק ועלויות ביצוע. שני השרתים לקריאה בלבד. בלקוחות תואמים יש למזג את הרשומות בלי לדרוס הגדרות קיימות. אין לשלוח פרטי ארנק או סודות.</p>
-<p dir="rtl" lang="he">הדביקו את הכתובת בלקוח MCP שתומך בחיבור מרוחק. אין צורך בהתקנה. השרת סופר קריאות לפי סוג כלי ותוצאה, בלי לשמור את תוכן הבקשות במסד הנתונים.</p>
+
+
 <a href="https://registry.modelcontextprotocol.io/v0.1/servers/io.github.edtool79-collab%2Ffreight-train/versions/latest">Official MCP Registry ↗</a>
-<a id="pmReferral" href="https://polymarket.com/?r=Edeb" target="_blank" rel="sponsored noopener noreferrer" style="display:inline-block;color:#ffca72;padding:10px 0" data-en="Polymarket ↗ · Optional referral link" data-he="פולימרקט ↗ · קישור שותפים אופציונלי">Polymarket ↗ · Optional referral link</a>
-<small style="display:block;line-height:1.5" data-en="We may earn a referral reward if you sign up and trade. For eligible adults only. Trading involves risk." data-he="אנו עשויים לקבל תגמול אם תירשמו ותסחרו. לבגירים זכאים בלבד. מסחר כרוך בסיכון.">We may earn a referral reward if you sign up and trade. For eligible adults only. Trading involves risk.</small><small dir="rtl" lang="he">קישור שותפים אופציונלי. אנו עשויים לקבל תגמול אם תירשמו ותסחרו. לבגירים זכאים בלבד. מסחר כרוך בסיכון.</small><h2>1 · Run locally</h2><p>Extract the project and open its folder. Use Node 24.18+ with internet access. The first command compares 10 shares. The second adds your own 55% Up assumption.</p>
+<a id="pmReferral" href="https://polymarket.com/?r=Edeb" target="_blank" rel="sponsored noopener noreferrer" style="display:inline-block;color:#ffca72;padding:10px 0" data-en="Trade BTC 5m on Polymarket ↗ · Referral link" data-he="פולימרקט ↗ · קישור שותפים אופציונלי">Polymarket ↗ · Optional referral link</a>
+<small style="display:block;line-height:1.5" data-en="We may earn a referral reward if you sign up and trade. For eligible adults only. Trading involves risk." data-he="אנו עשויים לקבל תגמול אם תירשמו ותסחרו. לבגירים זכאים בלבד. מסחר כרוך בסיכון.">We may earn a referral reward if you sign up and trade. For eligible adults only. Trading involves risk.</small><h2>1 · Run locally</h2><p>Extract the project and open its folder. Use Node 24.18+ with internet access. The first command compares 10 shares. The second adds your own 55% Up assumption.</p>
 <pre>node agent-cli.mjs 10
 node agent-cli.mjs 10 0.55
 node agent-cli.mjs --history 6</pre>
@@ -33,4 +31,6 @@ node agent-cli.mjs --history 6</pre>
 <h2>3 · Integrate a bot</h2><p>Start the local service with <code>node server.mjs</code>. Request a quote from the same machine. Keep the service on loopback.</p>
 <pre>GET http://127.0.0.1:48731/api/agent/compare?shares=10</pre>
 <p>Window times are Unix seconds. Quote timestamps and expiry use milliseconds. Treat wait, missing values and expired data as unavailable. Compare only inside one window. A reviewUrl opens the current prices with a side and quantity selected. No order is submitted. The estimate uses the active Taker fee and visible depth. The paper terminal models 0.1% separately. Calling tools earns no fees.</p>
-<section id="he" dir="rtl" lang="he"><h2>חיבור סוכנים ובוטים</h2><p>הורידו את קוד המקור ופתחו את התיקייה עם Node 24.18 ומעלה. הפקודות למעלה מחזירות השוואה של עשר מניות, תרחיש עם הערכת סיכוי אישית של 55% ושש הכרעות אחרונות. בחיבור MCP החליפו את הנתיב בנתיב המלא במחשב שלכם.</p><p>הכלים לקריאה בלבד. במצב wait או לאחר תפוגה נדרשת הצעה חדשה. הקישור מוביל לבדיקת המחירים בידי אדם. החישוב משתמש בתעריף הפעיל. מסוף הנייר מדמה בנפרד עמלה של 0.1%. אין מסחר או חיוב כספי.</p></section></main><script type="module" src="./usage.js"></script></body></html>
+<details id="he" dir="rtl" lang="he"><summary>Hebrew guide</summary><details dir="rtl" lang="he"><summary>דוגמה לסוכן בעברית</summary>
+<p id="hePrompt">הפעל את btc_compare של Freight Train עבור 10 מניות בחלון ביטקוין הנוכחי של חמש דקות. השווה עלייה וירידה לפי מחיר מילוי ממוצע, עמלות, נקודת איזון ותוקף. אם הנתונים ישנים או שהעומק חסר, הסבר למה להמתין. אל תבצע עסקה.</p>
+<button data-copy="hePrompt">העתק הנחיה</button></details><p lang="he" dir="rtl">קובץ החיבור משלב את Freight Train לחלונות ביטקוין של חמש דקות ואת Filltrace לבדיקת כללי שוק ועלויות ביצוע. שני השרתים לקריאה בלבד. בלקוחות תואמים יש למזג את הרשומות בלי לדרוס הגדרות קיימות. אין לשלוח פרטי ארנק או סודות.</p><p dir="rtl" lang="he">הדביקו את הכתובת בלקוח MCP שתומך בחיבור מרוחק. אין צורך בהתקנה. השרת סופר קריאות לפי סוג כלי ותוצאה, בלי לשמור את תוכן הבקשות במסד הנתונים.</p><small dir="rtl" lang="he">קישור שותפים אופציונלי. אנו עשויים לקבל תגמול אם תירשמו ותסחרו. לבגירים זכאים בלבד. מסחר כרוך בסיכון.</small><h2>חיבור סוכנים ובוטים</h2><p>הורידו את קוד המקור ופתחו את התיקייה עם Node 24.18 ומעלה. הפקודות למעלה מחזירות השוואה של עשר מניות, תרחיש עם הערכת סיכוי אישית של 55% ושש הכרעות אחרונות. בחיבור MCP החליפו את הנתיב בנתיב המלא במחשב שלכם.</p><p>הכלים לקריאה בלבד. במצב wait או לאחר תפוגה נדרשת הצעה חדשה. הקישור מוביל לבדיקת המחירים בידי אדם. החישוב משתמש בתעריף הפעיל. מסוף הנייר מדמה בנפרד עמלה של 0.1%. אין מסחר או חיוב כספי.</p></details></main><script type="module" src="./usage.js"></script></body></html>

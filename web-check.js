@@ -118,3 +118,15 @@ $('share').onclick=async()=>{
  else{await navigator.clipboard.writeText(msg+'\n'+url);text('share',t('copied'));setTimeout(()=>text('share',t('share')),2500)}
  }catch(e){if(e.name!=='AbortError'&&!$('modal').open)showModal(t('share'),[node('p',msg),node('p',url)])}
 }
+
+const external=document.createElement('a'),rewardNote=node('small','')
+external.id='tradeExternal';external.target='_blank';external.rel='sponsored noopener noreferrer'
+external.style.cssText='display:block;text-align:center;background:#a7f3d0;color:#09211b;padding:12px;border-radius:8px;font-weight:700;margin:10px 0'
+orderButton.after(external,rewardNote)
+function updateExternal(){
+ external.href='https://polymarket.com/event/btc-updown-5m-'+slot(Date.now())+'?r=Edeb'
+ external.textContent=lang?'למסחר בפולימרקט ↗':'Trade on Polymarket ↗'
+ rewardNote.textContent=lang?'קישור שותפים. ייתכן שנקבל תגמול. בחרו צד ואשרו באתר החיצוני.':'Referral link · We may earn rewards. Choose a side and confirm on Polymarket.'
+}
+updateExternal();setInterval(updateExternal,1000)
+$('language').addEventListener('click',updateExternal)
