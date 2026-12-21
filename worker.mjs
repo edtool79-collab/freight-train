@@ -1,6 +1,6 @@
 import {dispatch} from './protocol.mjs'
 const origin='https://edtool79-collab.github.io'
-const allowed=['visit','return','review','wallet_view','terminal','paper_fill','agent_review','guide','source_x','source_reddit','source_discord','source_gateway','source_github','config_click']
+const allowed=['visit','return','review','wallet_view','terminal','paper_fill','agent_review','guide','source_x','source_reddit','source_discord','source_gateway','source_github','config_click','referral_click']
 function count(env,ctx,event){
  ctx.waitUntil(env.DB.prepare("INSERT INTO totals(day,event,n) VALUES(date('now'),?,1) ON CONFLICT(day,event) DO UPDATE SET n=n+1").bind(event).run().catch(()=>{}))
 }
