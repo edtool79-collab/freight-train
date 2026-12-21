@@ -1,7 +1,7 @@
 # Freight Train · ביטקוין לחמש דקות
 [English](README.md)
 
-[השוואת עלייה וירידה](https://edtool79-collab.github.io/freight-train/terminal/) · [חיבור סוכן דרך MCP](https://edtool79-collab.github.io/freight-train/agents.html) · [הורדה](https://github.com/edtool79-collab/freight-train/releases/latest)
+[השוואת עלייה וירידה](https://edtool79-collab.github.io/freight-train/terminal/) · [חיבור סוכן דרך MCP](https://edtool79-collab.github.io/freight-train/agents.html?src=github) · [הורדה](https://github.com/edtool79-collab/freight-train/releases/latest)
 
 לחצו על **בדיקת מיקום ועמלות Builder** להשוואת עמלת ה־Taker הפעילה להדמיה של 0.1% למשך דקה. הבדיקה פונה לפולימרקט ומזהה תוסף ארנק בלי לבקש כתובת. השיתוף כולל מחירים ציבוריים, זמן וקישור. ייצאו את היומן לפני סגירת הלשונית.
 
@@ -20,7 +20,7 @@
 
 ## סוכנים
 כתובת שרת MCP לקריאה בלבד היא `https://freight-train-btc.hirepulse-commerce-sandbox.workers.dev/mcp`. השרת סופר קריאות לפי יום וסוג תוצאה. באתר אפשר לבחור בנפרד אם לשתף ספירות שימוש.
-[מדריך חיבור](https://edtool79-collab.github.io/freight-train/agents.html) · הפעילו `node agent-cli.mjs --mcp` לחיבור מקומי או `node agent-cli.mjs 10` לקבלת השוואה בפורמט JSON. עומק מוצג מתאר הזמנות ממתינות ואינו נפח מסחר.
+[מדריך חיבור](https://edtool79-collab.github.io/freight-train/agents.html?src=github) · הפעילו `node agent-cli.mjs --mcp` לחיבור מקומי או `node agent-cli.mjs 10` לקבלת השוואה בפורמט JSON. עומק מוצג מתאר הזמנות ממתינות ואינו נפח מסחר.
 [המיומנות](skills/freight-train/SKILL.md) קוראת את הספר הציבורי ללא ארנק או שרת מקומי. לקבלת נתונים מריצים מתוך המאגר `node skills/freight-train/scripts/book.mjs`.
 
 ## בדיקת עבר

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "freight-train": {
+      "type": "http",
+      "url": "https://freight-train-btc.hirepulse-commerce-sandbox.workers.dev/mcp"
+    },
+    "filltrace": {
+      "type": "http",
+      "url": "https://filltrace.citedcart.com/mcp"
+    }
+  }
+}

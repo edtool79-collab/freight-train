@@ -9,7 +9,12 @@ function track(event){
 function visit(){
  if(!enabled)return
  if(location.pathname.includes('/terminal/'))return track('terminal')
- if(location.pathname.endsWith('agents.html'))return track('guide')
+ if(location.pathname.endsWith('agents.html')){
+  track('guide')
+  const src=new URLSearchParams(location.search).get('src')
+  if(['x','reddit','discord','gateway','github'].includes(src))track('source_'+src)
+  return
+ }
  track('visit')
  if(location.hash.startsWith('#review='))track('agent_review')
  const today=new Date().toISOString().slice(0,10)
@@ -33,3 +38,4 @@ box.onchange=()=>{
 document.addEventListener('click',e=>{if(e.target.closest('#worlds .world'))track('review')})
 for(const event of ['paper_fill','wallet_view'])document.addEventListener('ft:'+event,()=>track(event))
 visit()
+document.addEventListener('click',e=>{if(e.target.closest('#dualConfig'))track('config_click')})

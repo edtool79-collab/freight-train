@@ -1,7 +1,7 @@
 # Freight Train · BTC 5m
 [עברית](README.he.md)
 
-[Compare BTC Up and Down](https://edtool79-collab.github.io/freight-train/terminal/) · [Connect your AI agent via MCP](https://edtool79-collab.github.io/freight-train/agents.html) · [Download](https://github.com/edtool79-collab/freight-train/releases/latest)
+[Compare BTC Up and Down](https://edtool79-collab.github.io/freight-train/terminal/) · [Connect your AI agent via MCP](https://edtool79-collab.github.io/freight-train/agents.html?src=github) · [Download](https://github.com/edtool79-collab/freight-train/releases/latest)
 
 Select **Check location & Builder fees** to compare the current Taker rate with the 0.1% simulation for one minute. Rotate the 3D depth chart to inspect visible shares at each ask. Heights use a square-root scale. This check contacts Polymarket and detects a browser wallet without asking for an address. Share quotes includes the public asks, timestamp and link. Export the browser journal before closing the tab.
 
@@ -20,7 +20,7 @@ Coinbase is indicative. Wait for Polymarket resolution. Simulated purchases requ
 
 ## Agent skill
 Hosted MCP over Streamable HTTP is available at `https://freight-train-btc.hirepulse-commerce-sandbox.workers.dev/mcp`. This read-only endpoint records aggregate counts by day and tool outcome. Browser analytics are optional. No account is needed.
-[Agent guide](https://edtool79-collab.github.io/freight-train/agents.html) · Run `node agent-cli.mjs --mcp` for local stdio or `node agent-cli.mjs 10` for a JSON estimate. The browser shows recent official outcomes and Coinbase reference prices. Displayed depth is not trading volume.
+[Agent guide](https://edtool79-collab.github.io/freight-train/agents.html?src=github) · Run `node agent-cli.mjs --mcp` for local stdio or `node agent-cli.mjs 10` for a JSON estimate. The browser shows recent official outcomes and Coinbase reference prices. Displayed depth is not trading volume.
 [Freight Train](skills/freight-train/SKILL.md) reads the public book without a wallet or local server. From a clone, run `node skills/freight-train/scripts/book.mjs` for JSON.
 
 ## Backtest
